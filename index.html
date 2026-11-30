@@ -192,10 +192,11 @@ html[lang=ka] h2{font-family:var(--ka)}
 .pwin:hover .pwin-b{background:var(--ink);color:var(--bg)}
 @media (max-width:900px){.pwin{grid-template-columns:1fr;gap:16px;padding:24px 20px}.pwin-n{flex-direction:row;align-items:baseline;gap:12px;border-right:0;padding:0 0 12px;border-bottom:1px solid var(--line)}.pwin-n b{font-size:46px}.pwin-b{justify-content:center}}
 /* founders */
-.people{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
 .profile{background:#F6F5F1;position:relative}
 .profile[open]{grid-column:1/-1}
-.profile summary{list-style:none;cursor:pointer;display:flex;gap:28px;align-items:center;padding:28px}
+.profile summary,.profile .ps{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:28px;align-items:flex-start;padding:28px}
+.profile .ps{cursor:default}
 .profile summary::-webkit-details-marker{display:none}
 .profile summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .ph{width:120px;height:120px;flex:none;position:relative;background:var(--bg2);display:grid;place-items:center;font-family:var(--ka);font-weight:800;font-size:36px;color:var(--ink2)}
@@ -370,6 +371,7 @@ a.ep{text-decoration:none;color:inherit}
   .hero-mark{max-width:170px;justify-self:start;order:-1}
   .formats{grid-template-columns:1fr}
   .people,.arts{grid-template-columns:1fr}
+  .profile summary,.profile .ps{flex-direction:row;align-items:center}
   .p-body,.empty{grid-template-columns:1fr;gap:28px}
   .p-body{margin:0 24px}
   .empty{padding:32px}
@@ -384,7 +386,7 @@ a.ep{text-decoration:none;color:inherit}
   .stats .wrap{grid-template-columns:1fr}
   .stat{border-left:0;border-top:1px solid var(--line);padding:20px 0}
   .stat:first-child{border-top:0}
-  .profile summary{flex-direction:column;align-items:flex-start;padding:24px}
+  .profile summary,.profile .ps{flex-direction:column;align-items:flex-start;padding:24px}
   .bio .lead{font-size:19px}
   .brand b{font-size:15px}
   .lead{font-size:18px}
@@ -610,7 +612,7 @@ a.ep{text-decoration:none;color:inherit}
           <div class="eyebrow"><span class="ka">გუნდი</span><span class="en">Team</span></div>
           <h2 style="margin-top:16px"><span class="ka">დამფუძნებლები</span><span class="en">Founders</span></h2>
         </div>
-        <p><span class="ka">„უსაფრთხო კუთხე“ ორმა ადამიანმა შექმნა, რომლებსაც სჯერათ, რომ შრომის უსაფრთხოებაზე საუბარი მათი სოციალური პასუხისმგებლობაა.</span><span class="en">Safe Corner was founded by two people who believe that talking about workplace safety is their social responsibility.</span></p>
+        <p><span class="ka">„უსაფრთხო კუთხე“ სამმა ადამიანმა შექმნა, რომლებსაც სჯერათ, რომ შრომის უსაფრთხოებაზე საუბარი მათი სოციალური პასუხისმგებლობაა.</span><span class="en">Safe Corner was founded by three people who believe that talking about workplace safety is their social responsibility.</span></p>
       </div>
       <div class="people">
         <details class="profile" id="nikoloz">
@@ -634,7 +636,7 @@ a.ep{text-decoration:none;color:inherit}
             <p><span class="ka">დარგობრივ უმაღლეს განათლებას მყარი პრაქტიკა ავსებს: ნიკოლოზს მონაწილეობა აქვს მიღებული საქართველოს მასშტაბით 300-ზე მეტ პროექტსა და საერთაშორისო პროექტებში. კარგად იცნობს რისკის ყველა სექტორის სპეციფიკას და აქვს ფართომასშტაბიანი ღონისძიებების უსაფრთხოების უზრუნველყოფის გამოცდილებაც, სადაც ერთდროულად რამდენიმე ათასი ადამიანის უსაფრთხოების დაცვაა საჭირო.</span><span class="en">His university degree in the field is backed by solid practice: he has taken part in more than 300 projects across Georgia as well as international projects. He knows the specifics of every risk sector and has secured large-scale events where the safety of several thousand people has to be protected at once.</span></p>
             <p><span class="ka">ამასთან, გამოცდილება აქვს შრომის უსაფრთხოების საოპერაციო მიმართულებით. იცის, როგორ უნდა იმუშაოს უსაფრთხოების სისტემამ არა მხოლოდ თეორიულად, არამედ ყოველდღიურ სამუშაო პროცესში.</span><span class="en">He also has experience in operational safety management. He knows how a safety system has to work not only on paper, but in everyday work.</span></p>
             <p><span class="ka">ტრენერის სტატუსით ატარებს სწავლებებს დასაქმებულებისა და სპეციალისტებისთვის და რთულ ნორმებს მარტივ, პრაქტიკაში გამოსადეგ ცოდნად აქცევს.</span><span class="en">As a trainer, he teaches employees and specialists and turns complex regulations into simple knowledge they can use in practice.</span></p>
-            <blockquote><span class="ka">ლევან გრიგალაშვილთან ერთად დააფუძნა „უსაფრთხო კუთხე“, შრომის უსაფრთხოების პირველი ქართული YouTube პროექტი. პროექტის მიზანია, შრომის უსაფრთხოების შესახებ ხარისხიანი ცოდნა ქართულ ენაზე ყველასთვის ხელმისაწვდომი გახდეს.</span><span class="en">Together with Levan Grigalashvili he founded Safe Corner, the first Georgian YouTube project about occupational safety. Its goal is to make quality safety knowledge available to everyone in Georgian.</span></blockquote>
+            <blockquote><span class="ka">ლევან გრიგალაშვილთან და ფელიქს ყოლბაიასთან ერთად დააფუძნა „უსაფრთხო კუთხე“, შრომის უსაფრთხოების პირველი ქართული YouTube პროექტი. პროექტის მიზანია, შრომის უსაფრთხოების შესახებ ხარისხიანი ცოდნა ქართულ ენაზე ყველასთვის ხელმისაწვდომი გახდეს.</span><span class="en">Together with Levan Grigalashvili and Felix Kolbaia he founded Safe Corner, the first Georgian YouTube project about occupational safety. Its goal is to make quality safety knowledge available to everyone in Georgian.</span></blockquote>
             </div>
           </div>
         </details>
@@ -662,6 +664,16 @@ a.ep{text-decoration:none;color:inherit}
             </div>
           </div>
         </details>
+        <div class="profile profile-soon" id="felix">
+          <div class="ps">
+            <div class="ph" aria-hidden="true">ფყ</div>
+            <div class="s-text">
+              <h3><span class="ka">ფელიქს ყოლბაია</span><span class="en">Felix Kolbaia</span></h3>
+              <p class="role"><span class="ka">„უსაფრთხო კუთხის“ თანადამფუძნებელი</span><span class="en">Co-founder of Safe Corner</span></p>
+              <p class="short-bio"><span class="ka">ბიოგრაფია მალე დაემატება.</span><span class="en">Biography coming soon.</span></p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
