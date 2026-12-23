@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>იპოვე დარღვევა · Safe Corner</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Safe Corner-ის თამაში: იპოვე სამშენებლო ობიექტზე დამალული 10 დარღვევა 60 წამში.">
+<meta property="og:title" content="იპოვე დარღვევა · Safe Corner">
+<meta property="og:description" content="სამშენებლო ობიექტზე 10 დარღვევაა დამალული. 60 წამი გაქვს. რამდენს იპოვი?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23EBA800'/%3E%3Cpath d='M28 44V28h16M56 28h16v16M72 56v16H56' fill='none' stroke='%230E0E0E' stroke-width='5'/%3E%3Cpath d='M28 56v16h18' fill='none' stroke='%230E0E0E' stroke-width='9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+Georgian:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEECE6;--bg2:#E4E1D8;--ink:#0E0E0E;--ink2:#3A3A38;--muted:#6B6A66;--y:#EBA800;--y2:#EBBD45;--red:#D8432B;--wide:"Archivo",sans-serif;--ka:"Noto Sans Georgian",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--ka);overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+/* top bar */
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid #0E0E0E1f;background:var(--bg);flex:0 0 auto;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:0 0 auto}
+.brand svg{width:34px;height:34px}
+.brand b{font-family:var(--wide);font-stretch:125%;font-weight:800;font-size:14px;letter-spacing:.06em}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0}
+.timer{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.tbar{flex:1;height:8px;background:#0E0E0E14;position:relative;overflow:hidden}
+.tbar i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--y);transition:width .25s linear}
+.tbar.low i{background:var(--red)}
+.tnum{font-family:var(--wide);font-stretch:110%;font-weight:800;font-size:26px;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.found{font-family:var(--wide);font-weight:800;font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.found span{color:var(--muted);font-size:18px}
+.hint{border:1.5px solid var(--ink);padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.hint:disabled{opacity:.3;cursor:default}
+/* scene */
+.stage{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.stage svg#scene{display:block;height:100%;min-height:330px;width:auto;margin:0 auto;touch-action:manipulation;cursor:crosshair}
+.ring{fill:none;stroke:var(--y);stroke-width:7;animation:pop .35s ease-out}
+.ringbg{fill:none;stroke:#0E0E0E;stroke-width:13;opacity:.85;animation:pop .35s ease-out}
+.rnum{font-family:var(--wide);font-weight:900;font-size:30px;fill:var(--ink)}
+.rnumbg{fill:var(--y)}
+.miss{fill:none;stroke:var(--red);stroke-width:6;stroke-dasharray:14 10}
+.xmark{stroke:var(--red);stroke-width:7;stroke-linecap:round;animation:fade .7s forwards}
+.pen{font-family:var(--wide);font-weight:800;font-size:30px;fill:var(--red);animation:rise .8s forwards}
+.hintc{fill:none;stroke:var(--y);stroke-width:6;animation:pulse 1s ease-in-out 3}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.ring,.ringbg{transform-box:fill-box;transform-origin:center}
+@keyframes fade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
+@keyframes pulse{0%,100%{opacity:0}50%{opacity:1}}
+/* bubble */
+.bubble{position:absolute;left:50%;top:12px;transform:translate(-50%,-20px);width:min(640px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid var(--ink);padding:12px 14px 12px 12px;box-shadow:6px 6px 0 var(--y);opacity:0;pointer-events:none;transition:.25s;z-index:4}
+.bubble.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.bubble .av{flex:0 0 64px;height:64px;background:var(--bg2);border-radius:50%;overflow:hidden}
+.bubble .av svg{width:100%;height:100%}
+.bubble .who{font-size:12px;color:var(--muted);font-weight:600}
+.bubble h3{font-size:16px;font-weight:800;margin:1px 0 3px;line-height:1.3}
+.bubble p{font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.bubble p b{color:var(--ink)}
+.bubble .x{position:absolute;top:4px;right:8px;font-size:20px;color:var(--muted)}
+/* overlays */
+.ov{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;overflow:auto}
+.ov[hidden]{display:none}
+.wrap{margin:auto;width:min(980px,100%);padding:28px 20px 40px}
+.frame{position:relative;padding:34px 30px}
+.frame:before,.frame:after,.frame>.c1,.frame>.c2{content:"";position:absolute;width:34px;height:34px;border:0 solid var(--ink)}
+.frame:before{top:0;left:0;border-top-width:3px;border-left-width:3px}
+.frame:after{top:0;right:0;border-top-width:3px;border-right-width:3px}
+.frame>.c1{bottom:0;left:0;border-bottom-width:7px;border-left-width:7px}
+.frame>.c2{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px}
+.eyebrow{font-family:var(--wide);font-stretch:125%;font-weight:700;font-size:12px;letter-spacing:.16em;color:var(--muted)}
+.title{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1.08;margin:10px 0 14px}
+.title em{font-style:normal;background:linear-gradient(transparent 62%,var(--y) 62%)}
+.lead{font-size:16px;line-height:1.6;color:var(--ink2);max-width:540px}
+.hosts{display:flex;gap:18px;margin:26px 0 6px;flex-wrap:wrap}
+.host{display:flex;align-items:center;gap:12px}
+.host .av{width:92px;height:92px;border-radius:50%;background:var(--bg2);overflow:hidden;border:1.5px solid var(--ink)}
+.host .av svg{width:100%;height:100%}
+.host b{display:block;font-size:15px}
+.host small{color:var(--muted);font-size:12.5px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:26px 0;border-top:1px solid #0E0E0E26}
+.rules div{padding:14px 14px 0 0}
+.rules b{font-family:var(--wide);font-weight:900;font-size:28px;color:var(--y);display:block}
+.rules span{font-size:13.5px;color:var(--ink2);line-height:1.45}
+.go{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:16px 28px;font-weight:700;font-size:17px;transition:.15s}
+.go:hover{background:var(--y);color:var(--ink)}
+.go i{font-style:normal;font-family:var(--wide);font-weight:900}
+.ghost{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);padding:14px 22px;font-weight:600;font-size:15px}
+.ghost:hover{background:var(--ink);color:#fff}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.duo{width:100%;max-width:420px;justify-self:center;overflow:visible}
+/* results */
+.score{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin:6px 0 4px}
+.score .big{font-family:var(--wide);font-stretch:110%;font-weight:900;font-size:clamp(64px,12vw,120px);line-height:1}
+.score .big span{color:var(--muted);font-size:.45em}
+.score .pts{font-family:var(--wide);font-weight:800;font-size:22px}
+.verdict{display:flex;gap:14px;align-items:center;margin:16px 0 8px;background:#fff;border:1.5px solid var(--ink);padding:12px 14px;box-shadow:6px 6px 0 var(--y);max-width:620px}
+.verdict .av{flex:0 0 60px;height:60px;border-radius:50%;background:var(--bg2);overflow:hidden}
+.verdict .av svg{width:100%;height:100%}
+.verdict b{display:block;font-size:17px}
+.verdict span{font-size:14px;color:var(--ink2)}
+.list{margin-top:28px;border-top:1px solid #0E0E0E26}
+.list h4{font-size:13px;font-family:var(--wide);font-stretch:125%;letter-spacing:.14em;color:var(--muted);margin:18px 0 6px}
+.item{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid #0E0E0E1a}
+.item .n{font-family:var(--wide);font-weight:900;font-size:22px;width:38px;height:38px;display:grid;place-items:center;background:var(--y)}
+.item.no .n{background:transparent;border:2px dashed var(--red);color:var(--red)}
+.item b{font-size:15px}
+.item p{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:3px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;font-size:14px;z-index:20;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{margin-top:30px;font-size:12.5px;color:var(--muted)}
+.foot a{color:inherit}
+@media (max-width:720px){
+  .bar{gap:10px;padding:8px 10px}
+  .brand b,.brand small{display:none}
+  .brand svg{width:30px;height:30px}
+  .tnum,.found{font-size:21px}.found span{font-size:15px}
+  .hint{padding:6px 9px;font-size:12px}
+  .split{grid-template-columns:1fr}
+  .duo{max-width:300px;order:-1}
+  .rules{grid-template-columns:1fr}
+  .frame{padding:26px 18px}
+  .bubble{top:8px;padding:10px}
+  .bubble .av{flex-basis:48px;height:48px}
+  .bubble h3{font-size:14.5px}.bubble p{font-size:12.5px}
+  .stage svg#scene{height:100%;max-height:none}
+}
+.rot{display:none}
+@media (max-height:520px){
+  .bar{padding:5px 10px;gap:10px}.brand b,.brand small{display:none}.brand svg{width:28px;height:28px}
+  .tnum,.found{font-size:20px}.found span{font-size:14px}.hint{padding:5px 9px;font-size:12px}
+  .bubble{top:6px;padding:8px 30px 8px 8px;gap:10px;width:min(560px,calc(100% - 16px))}
+  .bubble .av{flex-basis:42px;height:42px}.bubble h3{font-size:13.5px}.bubble p{font-size:12px;line-height:1.4}.bubble .who{display:none}
+}
+@media (max-width:720px) and (orientation:portrait){.rot{display:block;position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#0E0E0Ed9;color:#fff;font-size:12px;padding:6px 12px;z-index:3;width:max-content;max-width:92%;text-align:center;transition:opacity .4s;pointer-events:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Safe Corner">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#EBA800"/><path d="M28 44V28h16M56 28h16v16M72 56v16H56" fill="none" stroke="#0E0E0E" stroke-width="5"/><path d="M28 56v16h18" fill="none" stroke="#0E0E0E" stroke-width="9"/></svg>
+      <div><b>SAFE CORNER</b><small>იპოვე დარღვევა</small></div>
+    </a>
+    <div class="timer"><div class="tbar" id="tbar"><i id="tfill"></i></div><div class="tnum" id="tnum">60</div></div>
+    <div class="found" id="found">0<span>/10</span></div>
+    <button class="hint" id="hintBtn">მინიშნება · 2</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="rot" id="rot">↔ სცენა გვერდზე გადაწიე ან ტელეფონი დააწვინე</div>
+    <svg id="scene" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="bubble" id="bubble"><button class="x" id="bx" aria-label="დახურვა">×</button><div class="av" id="bav"></div><div><div class="who" id="bwho"></div><h3 id="bh"></h3><p id="bp"></p></div></div>
+  </div>
+</div>
+
+<!-- START -->
+<div class="ov" id="start">
+  <div class="wrap">
+    <div class="frame"><i class="c1"></i><i class="c2"></i>
+      <div class="split">
+        <div>
+          <div class="eyebrow">Safe Corner · თამაში</div>
+          <h1 class="title">იპოვე <em>დარღვევა</em></h1>
+          <p class="lead">სამშენებლო ობიექტზე 10 დარღვევაა დამალული. აჭირე თითოეულს, სანამ დრო ამოიწურება. ყოველ ნაპოვნ დარღვევაზე ნიკოლოზი და ლევანი მოკლედ აგიხსნიან, რა არის საშიში და როგორ უნდა იყოს სწორად.</p>
+          <div class="rules">
+            <div><b>60</b><span>წამი მთელ ობიექტზე</span></div>
+            <div><b>10</b><span>დამალული დარღვევა</span></div>
+            <div><b>−3</b><span>წამი ყოველ არასწორ დაჭერაზე</span></div>
+          </div>
+          <div class="btns"><button class="go" id="goBtn">დაწყება <i>→</i></button></div>
+        </div>
+        <svg class="duo" id="duo" viewBox="0 0 440 250"></svg>
+      </div>
+    </div>
+    <div class="foot">შრომის უსაფრთხოების პირველი ქართული YouTube პროექტი · <a href="/">safecorner.ge</a></div>
+  </div>
+</div>
+
+<!-- END -->
+<div class="ov" id="end" hidden>
+  <div class="wrap">
+    <div class="frame"><i class="c1"></i><i class="c2"></i>
+      <div class="eyebrow" id="endEyebrow">შედეგი</div>
+      <div class="score"><div class="big" id="endFound">0<span>/10</span></div><div class="pts" id="endPts">0 ქულა</div></div>
+      <div class="verdict"><div class="av" id="vav"></div><div><b id="vb"></b><span id="vs"></span></div></div>
+      <div class="btns">
+        <button class="go" id="againBtn">თავიდან <i>↻</i></button>
+        <button class="ghost" id="shareBtn">გააზიარე შედეგი</button>
+        <button class="ghost" id="viewBtn">ობიექტის ნახვა</button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="foot">მეტი შრომის უსაფრთხოებაზე: <a href="https://www.youtube.com/@SafeCorner2024" target="_blank" rel="noopener">YouTube</a> · <a href="/">safecorner.ge</a></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CHARACTERS ============ */
+// Cartoon busts of the two founders (drawn from their site photos).
+function host(who, helmet){
+  const N = who==='n';
+  const skin = N?'#E9B996':'#E7BC9C', skinD = N?'#D49F7B':'#D2A283';
+  const hair = '#1C1816';
+  let s = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">';
+  // body / jacket
+  const jacket = N?'#22304D':'#77736B', jacketD = N?'#18223A':'#5F5B54';
+  s += `<path d="M18 200 C22 160 52 146 100 144 C148 146 178 160 182 200Z" fill="${jacket}"/>`;
+  if(N){ // checked shirt + collar
+    s += `<path d="M78 146 L100 196 L122 146 Z" fill="#A9BDD6"/><path d="M84 148 l8 18 M92 147 l8 22 M108 147 l-8 22 M116 148 l-8 18" stroke="#5E7BA6" stroke-width="2"/>`;
+    s += `<path d="M78 146 L92 170 L100 150Z M122 146 L108 170 L100 150Z" fill="#D9E3EF"/>`;
+  } else { // white tee
+    s += `<path d="M76 146 Q100 162 124 146 L118 200 L82 200Z" fill="#F4F2EC"/>`;
+  }
+  s += `<path d="M70 148 L96 200 L60 200 Z M130 148 L104 200 L140 200Z" fill="${jacketD}"/>`;
+  if(helmet){ // hi-vis vest over jacket
+    s += `<path d="M30 200 C34 168 56 152 76 148 L94 200Z M170 200 C166 168 144 152 124 148 L106 200Z" fill="#EBA800"/>`;
+    s += `<path d="M38 182 L88 182 L91 190 L35 190Z M162 182 L112 182 L109 190 L165 190Z" fill="#F1F1EE"/>`;
+  }
+  // neck
+  s += `<path d="M84 118 L84 148 Q100 158 116 148 L116 118Z" fill="${skinD}"/>`;
+  // ears
+  s += `<ellipse cx="56" cy="96" rx="9" ry="13" fill="${skin}"/><ellipse cx="144" cy="96" rx="9" ry="13" fill="${skin}"/>`;
+  // head
+  s += `<path d="M58 78 C58 44 78 30 100 30 C122 30 142 44 142 78 L142 100 C142 128 122 146 100 146 C78 146 58 128 58 100Z" fill="${skin}"/>`;
+  if(N){
+    // short side-parted hair with volume, faded sides
+    if(!helmet) s += `<path d="M56 86 C52 50 66 26 98 22 C126 18 148 34 148 62 C148 74 146 82 144 88 C142 70 136 60 128 56 C112 50 88 54 70 52 C64 60 60 72 60 86Z" fill="${hair}"/>
+      <path d="M70 52 C84 40 110 36 132 44 C116 42 92 44 78 54Z" fill="#3A322D"/>`;
+    else s += `<path d="M58 88 C57 76 58 68 62 62 L66 62 C63 70 62 78 62 90Z M142 88 C143 76 142 68 138 62 L134 62 C137 70 138 78 138 90Z" fill="${hair}"/>`;
+    // brows
+    s += `<path d="M70 80 Q80 74 92 78" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M108 78 Q120 74 130 80" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    // eyes
+    s += `<circle cx="82" cy="94" r="4" fill="#1C1816"/><circle cx="118" cy="94" r="4" fill="#1C1816"/>`;
+    // glasses (black rectangular)
+    s += `<rect x="66" y="83" width="30" height="22" rx="4" fill="#ffffff22" stroke="#111" stroke-width="5"/><rect x="104" y="83" width="30" height="22" rx="4" fill="#ffffff22" stroke="#111" stroke-width="5"/><path d="M96 92 Q100 89 104 92 M66 90 L58 88 M134 90 L142 88" stroke="#111" stroke-width="4" fill="none"/>`;
+    // nose, moustache, mouth
+    s += `<path d="M100 98 Q96 112 102 114" stroke="${skinD}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M86 121 Q100 115 114 121 Q100 119 86 121Z" fill="${hair}" stroke="${hair}" stroke-width="3" stroke-linejoin="round"/>`;
+    s += `<path d="M90 128 Q100 133 110 128" stroke="#9A5B48" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  } else {
+    // curly hair
+    if(!helmet){
+      s += `<path d="M56 92 C50 56 66 30 100 28 C134 26 152 52 146 92 C142 72 132 60 118 58 C104 56 84 58 70 62 C62 70 58 80 56 92Z" fill="${hair}"/>`;
+      const curls=[[62,62,12],[72,44,13],[88,32,13],[106,28,13],[124,34,13],[138,48,12],[146,66,11],[56,80,9],[80,50,9],[100,44,9],[118,46,9],[96,22,9],[118,22,8],[74,30,8],[142,82,8]];
+      curls.forEach(c=> s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${hair}"/>`);
+      [[70,42],[92,28],[112,26],[132,40],[60,62]].forEach(c=> s+=`<path d="M${c[0]-5} ${c[1]+2} q5 -6 10 0" stroke="#3A322D" stroke-width="2.5" fill="none"/>`);
+    } else {
+      [[60,74,8],[62,86,7],[140,74,8],[138,86,7]].forEach(c=> s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${hair}"/>`);
+    }
+    // thick brows
+    s += `<path d="M68 80 Q80 72 94 78" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M106 78 Q120 72 132 80" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    s += `<ellipse cx="82" cy="92" rx="5" ry="4.5" fill="#2A211C"/><ellipse cx="118" cy="92" rx="5" ry="4.5" fill="#2A211C"/>`;
+    s += `<path d="M75 100 Q82 103 89 100 M111 100 Q118 103 125 100" stroke="${skinD}" stroke-width="2" fill="none"/>`;
+    s += `<path d="M100 94 Q95 110 103 112" stroke="${skinD}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    // full beard
+    s += `<path d="M58 96 C60 112 64 120 70 126 C76 142 88 152 100 152 C112 152 124 142 130 126 C136 120 140 112 142 96 C138 108 132 116 124 118 C116 114 108 114 100 116 C92 114 84 114 76 118 C68 116 62 108 58 96Z" fill="${hair}"/>`;
+    s += `<path d="M84 122 Q100 116 116 122 Q114 128 100 128 Q86 128 84 122Z" fill="${hair}"/>`;
+    s += `<path d="M90 130 Q100 135 110 130" stroke="#B57766" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  }
+  if(helmet){ // white hard hat with Safe Corner mark
+    s += `<path d="M50 74 C50 34 74 14 100 14 C126 14 150 34 150 74Z" fill="#FAFAF7" stroke="#0E0E0E" stroke-width="3"/>`;
+    s += `<path d="M92 15 Q100 13 108 15 L106 72 L94 72Z" fill="#ECEAE3"/>`;
+    s += `<path d="M38 74 Q100 64 162 74 L162 82 Q100 74 38 82Z" fill="#FAFAF7" stroke="#0E0E0E" stroke-width="3" stroke-linejoin="round"/>`;
+    s += `<circle cx="124" cy="48" r="11" fill="#EBA800"/><path d="M118 47v-6h6M130 47v6" stroke="#0E0E0E" stroke-width="2.2" fill="none"/>`;
+  }
+  return s + '</svg>';
+}
+const HOSTS = {n:{name:'ნიკოლოზი'}, l:{name:'ლევანი'}};
+
+/* ============ SCENE ============ */
+const SK = ['#E2B08C','#C98F68','#EDC3A1','#B57B56'];
+// generic worker. x,y = feet; o.h helmet colour or null; o.g goggles; o.pose; o.f facing
+function worker(x,y,s,o){
+  o = Object.assign({h:'#EBA800',vest:'#EBA800',shirt:'#4E6E95',pants:'#2E333B',skin:SK[0],pose:'stand',f:1,g:false},o||{});
+  let g = `<g transform="translate(${x} ${y}) scale(${s*o.f} ${s})">`;
+  const arm = (x1,y1,x2,y2,x3,y3)=>`<path d="M${x1} ${y1} L${x2} ${y2} L${x3} ${y3}" stroke="${o.shirt}" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x3}" cy="${y3}" r="6" fill="${o.skin}"/>`;
+  // legs
+  if(o.pose==='kneel'){
+    g += `<path d="M-6 -50 L-14 -22 L-36 -22" stroke="${o.pants}" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 -50 L14 -26 L12 -4" stroke="${o.pants}" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<rect x="-46" y="-30" width="14" height="10" rx="3" fill="#1A1A1A"/><rect x="6" y="-8" width="20" height="9" rx="3" fill="#1A1A1A"/>`;
+    g = g.replace(`scale(${s*o.f} ${s})">`, `scale(${s*o.f} ${s})"><g transform="translate(0 22)">`);
+  } else if(o.pose==='walk' || o.pose==='carry'){
+    g += `<path d="M-2 -55 L-14 -26 L-20 -4" stroke="${o.pants}" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 -55 L12 -28 L20 -4" stroke="${o.pants}" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<rect x="-30" y="-8" width="20" height="9" rx="3" fill="#1A1A1A"/><rect x="12" y="-8" width="20" height="9" rx="3" fill="#1A1A1A"/>`;
+  } else {
+    g += `<path d="M-7 -55 L-9 -4 M7 -55 L9 -4" stroke="${o.pants}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+    g += `<rect x="-20" y="-8" width="18" height="9" rx="3" fill="#1A1A1A"/><rect x="2" y="-8" width="18" height="9" rx="3" fill="#1A1A1A"/>`;
+  }
+  // back arm
+  if(o.pose==='carry') g += arm(-12,-92,-20,-70,-4,-62);
+  else if(o.pose==='grind') g += arm(-10,-92,6,-74,26,-70);
+  else if(o.pose==='smoke') g += arm(-12,-92,-18,-70,-16,-52);
+  else g += arm(-12,-92,-18,-70,-16,-52);
+  // torso + vest
+  g += `<path d="M-17 -100 Q0 -106 17 -100 L15 -52 L-15 -52Z" fill="${o.shirt}"/>`;
+  if(o.vest) g += `<path d="M-16 -98 Q-8 -103 -4 -102 L-2 -54 L-15 -54Z M16 -98 Q8 -103 4 -102 L2 -54 L15 -54Z" fill="${o.vest}"/><path d="M-15 -70 h13 v5 h-13Z M2 -70 h13 v5 h-13Z" fill="#F1F1EE"/>`;
+  if(o.harness) g += `<path d="M-14 -98 L12 -56 M14 -98 L-12 -56 M-15 -58 h30" stroke="#C0392B" stroke-width="4" fill="none"/>`;
+  // neck + head
+  g += `<rect x="-5" y="-110" width="10" height="10" fill="${o.skin}"/>`;
+  g += `<circle cx="1" cy="-120" r="14" fill="${o.skin}"/>`;
+  g += `<circle cx="7" cy="-122" r="1.8" fill="#1C1816"/>`;
+  if(o.h){
+    g += `<path d="M-14 -124 C-14 -142 -4 -148 2 -148 C10 -148 17 -140 17 -124Z" fill="${o.h}" stroke="#0E0E0E" stroke-width="1.5"/><path d="M-16 -124 L22 -124" stroke="#0E0E0E" stroke-width="3" stroke-linecap="round"/><path d="M-16 -124 L21 -124" stroke="${o.h}" stroke-width="1.5"/>`;
+  } else {
+    g += `<path d="M-14 -118 C-16 -134 -6 -138 2 -138 C10 -138 16 -132 15 -126 C8 -130 -2 -128 -6 -126 L-10 -114Z" fill="#2A2320"/>`;
+  }
+  if(o.g) g += `<rect x="2" y="-126" width="14" height="7" rx="2" fill="#2A3A44" stroke="#111" stroke-width="1.5"/>`;
+  // front arm
+  if(o.pose==='carry') g += arm(12,-92,22,-74,6,-66);
+  else if(o.pose==='grind') g += arm(12,-92,24,-76,30,-62);
+  else if(o.pose==='point') g += arm(12,-92,26,-100,40,-112);
+  else if(o.pose==='smoke') g += arm(12,-92,22,-104,9,-114);
+  else g += arm(12,-92,18,-70,16,-52);
+  if(o.pose==='kneel') g += '</g>';
+  return g + '</g>';
+}
+
+function buildScene(){
+  let s = '';
+  s += `<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F3EE"/><stop offset="1" stop-color="#ECE8DF"/></linearGradient>
+    <pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#B5633E"/><path d="M0 0H24M0 6H24M12 0V6M0 6V12M24 6V12" stroke="#8E4A2C" stroke-width="1.4"/></pattern>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#C9C3B5"/><path d="M0 0V10" stroke="#BDB6A6" stroke-width="3"/></pattern>
+  </defs>`;
+  // sky + distant city
+  s += `<rect width="1600" height="1000" fill="url(#sky)"/>`;
+  s += `<path d="M0 640 V560 h60 v-40 h50 v60 h40 v-90 h70 v120 h50 v-30 h60 v30 h1270 V640Z" fill="#E1DDD3"/>`;
+  s += `<path d="M1080 640 V540 h50 v-60 h60 v100 h40 v-50 h80 v150Z" fill="#E1DDD3"/>`;
+  // sun
+  s += `<circle cx="160" cy="150" r="54" fill="#F3D27A" opacity=".55"/>`;
+  // ground
+  s += `<rect y="760" width="1600" height="240" fill="#D7CFBF"/>`;
+  s += `<rect y="756" width="1600" height="8" fill="#C4BAA6"/>`;
+  [[90,820,40],[420,980,60],[980,815,50],[1300,860,30],[690,960,40],[1520,980,50],[240,960,30]].forEach(p=> s+=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="${p[2]}" ry="4" fill="#C7BDAA"/>`);
+
+  // ===== TOWER CRANE (right) =====
+  s += `<g stroke="#C79000" stroke-width="4" fill="none">`;
+  s += `<path d="M1390 760 V160 M1430 760 V160"/>`;
+  for(let y=760;y>170;y-=40) s += `<path d="M1390 ${y} L1430 ${y-40} M1390 ${y-40} H1430"/>`;
+  s += `<path d="M1090 120 H1580 M1090 150 H1580"/>`;
+  for(let x=1090;x<1580;x+=30) s += `<path d="M${x} 150 L${x+15} 120 L${x+30} 150"/>`;
+  s += `<path d="M1410 60 L1100 120 M1410 60 L1560 120"/>`;
+  s += `</g>`;
+  s += `<rect x="1386" y="740" width="48" height="20" fill="#8F877A"/>`;
+  s += `<rect x="1398" y="50" width="24" height="70" fill="#EBA800" stroke="#0E0E0E" stroke-width="2"/>`;
+  s += `<rect x="1436" y="152" width="40" height="44" fill="#EBA800" stroke="#0E0E0E" stroke-width="2"/><rect x="1442" y="160" width="28" height="16" fill="#9CB6BD"/>`;
+  s += `<rect x="1530" y="150" width="46" height="56" fill="#8F877A" stroke="#0E0E0E" stroke-width="2"/>`;
+  // trolley + rope + load (#6)
+  s += `<rect x="1190" y="148" width="40" height="12" fill="#3A3A38"/>`;
+  s += `<path d="M1205 160 V500 M1215 160 V500" stroke="#3A3A38" stroke-width="2"/>`;
+  s += `<path d="M1210 500 q-12 0 -12 12 q0 12 12 10" stroke="#3A3A38" stroke-width="5" fill="none"/>`;
+  s += `<path d="M1210 520 L1166 566 M1210 520 L1254 566" stroke="#3A3A38" stroke-width="2.5"/>`;
+  s += `<rect x="1160" y="566" width="100" height="44" fill="url(#brick)" stroke="#5E3220" stroke-width="2"/><rect x="1156" y="610" width="108" height="10" fill="#9B7B55"/>`;
+  s += worker(1222,790,1,{h:'#FAFAF7',shirt:'#6D5A49',skin:SK[1],pose:'point',f:-1});
+
+  // ===== BUILDING UNDER CONSTRUCTION =====
+  // floors: slabs at 300, 460, 610, ground 760; x 300..880
+  s += `<rect x="300" y="300" width="580" height="460" fill="#E6E1D6"/>`;
+  // brick infill on ground floor
+  s += `<rect x="320" y="626" width="160" height="134" fill="url(#brick)"/>`;
+  s += `<rect x="700" y="476" width="164" height="134" fill="url(#brick)"/>`;
+  s += `<rect x="500" y="626" width="70" height="134" fill="#3A3A38" opacity=".18"/>`;
+  [[300,320],[490,510],[680,700],[860,880]].forEach(c=> s+=`<rect x="${c[0]}" y="300" width="20" height="460" fill="#BDB7AA"/>`);
+  [300,460,610].forEach(y=> s+=`<rect x="290" y="${y}" width="600" height="18" fill="#A9A396"/>`);
+  // rebar on roof
+  for(let x=312;x<880;x+=24) s += `<path d="M${x} 300 V${270+((x/24)%2)*8}" stroke="#7C4A33" stroke-width="3"/>`;
+  // safety net / sign on building
+  s += `<rect x="520" y="330" width="150" height="80" fill="#FAFAF7" stroke="#0E0E0E" stroke-width="2"/><text x="595" y="362" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="17" letter-spacing="2">SAFE CORNER</text><text x="595" y="390" text-anchor="middle" font-family="Noto Sans Georgian" font-weight="600" font-size="14">ობიექტი №1</text>`;
+  // roof worker WITHOUT harness at edge (#3)
+  s += worker(866,300,1,{h:'#EBA800',pose:'stand',f:1,skin:SK[2]});
+  // safe worker on 2nd floor with harness (contrast)
+  s += `<path d="M406 382 Q396 350 420 318" stroke="#C0392B" stroke-width="3" fill="none"/><circle cx="420" cy="320" r="4" fill="#3A3A38"/>`;
+  s += worker(410,460,.9,{h:'#FAFAF7',harness:true,shirt:'#5B5B57',f:-1});
+
+  // ===== SCAFFOLD (right of building) =====
+  s += `<g stroke="#6E6B64" stroke-width="5" fill="none">`;
+  s += `<path d="M900 760 V300 M980 760 V300 M1060 760 V320"/>`;
+  s += `<path d="M900 760 L980 610 M980 760 L1060 610 M900 610 L980 460 M980 610 L1060 460 M900 460 L980 320 M980 460 L1060 330" stroke-width="3"/>`;
+  s += `</g>`;
+  // planks
+  [610,460,320].forEach(y=> s+=`<rect x="892" y="${y}" width="176" height="12" fill="#B8874E" stroke="#7A5530" stroke-width="2"/>`);
+  // guardrails on lower platforms only (top missing = #2)
+  [610,460].forEach(y=> s+=`<path d="M892 ${y-46} H1068 M892 ${y-24} H1068" stroke="#EBA800" stroke-width="5"/><rect x="892" y="${y-12}" width="176" height="12" fill="#EBA800" opacity=".9"/>`);
+  s += worker(1016,320,1,{h:'#EBA800',pose:'stand',f:-1,shirt:'#7A4B3A',skin:SK[3]});
+  s += worker(940,610,.9,{h:'#FAFAF7',pose:'stand',f:1,shirt:'#4E6E95'});
+
+  // ===== LADDER on bricks (#5) =====
+  s += `<rect x="196" y="718" width="70" height="42" fill="url(#brick)" stroke="#5E3220" stroke-width="2"/>`;
+  s += `<g stroke="#9B7B55" stroke-width="6" stroke-linecap="round"><path d="M206 720 L286 470 M236 720 L312 476"/>`;
+  for(let i=1;i<9;i++){const t=i/9; s+=`<path d="M${206+80*t} ${720-250*t} L${236+76*t} ${720-244*t}" stroke-width="4"/>`;}
+  s += `</g>`;
+
+  // ===== SAFETY SIGN (irony: helmet mandatory) =====
+  s += `<rect x="60" y="610" width="8" height="150" fill="#6E6B64"/><rect x="124" y="610" width="8" height="150" fill="#6E6B64"/>`;
+  s += `<rect x="40" y="560" width="112" height="110" fill="#FAFAF7" stroke="#0E0E0E" stroke-width="2"/><circle cx="96" cy="602" r="30" fill="#2F6DB5"/><path d="M76 610 C76 588 86 582 96 582 C106 582 116 588 116 610Z M72 610 h48" fill="#fff" stroke="#fff" stroke-width="3"/><text x="96" y="656" text-anchor="middle" font-family="Noto Sans Georgian" font-weight="700" font-size="11.5">ჩაფხუტი</text><text x="96" y="668" text-anchor="middle" font-family="Noto Sans Georgian" font-weight="700" font-size="9.5">სავალდებულოა</text>`;
+
+  // ===== GENERATOR + DAMAGED CABLE IN PUDDLE (#4) =====
+  s += `<ellipse cx="215" cy="880" rx="120" ry="26" fill="#A9C0C4"/><ellipse cx="200" cy="876" rx="80" ry="12" fill="#C3D5D8"/>`;
+  s += `<rect x="20" y="790" width="70" height="56" rx="4" fill="#EBA800" stroke="#0E0E0E" stroke-width="2"/><rect x="30" y="800" width="30" height="20" fill="#3A3A38"/><circle cx="74" cy="830" r="5" fill="#D8432B"/>`;
+  s += `<path d="M90 830 C130 840 120 880 170 884 S230 870 250 890 S320 900 360 870 S420 820 460 812" stroke="#151515" stroke-width="6" fill="none"/>`;
+  s += `<path d="M196 882 l10 -3 M196 882 l9 6 M214 880 l-8 -4 M214 880 l-7 7" stroke="#D98B2B" stroke-width="3"/>`;
+  s += `<path d="M204 868 l6 -10 l-2 8 l8 -10" stroke="#EBA800" stroke-width="3" fill="none"/><path d="M210 892 l8 8 l-6 -2 l8 8" stroke="#EBA800" stroke-width="3" fill="none"/>`;
+
+  // ===== OPEN TRENCH (#7) =====
+  s += `<path d="M520 830 L760 830 L748 878 L532 878Z" fill="#5E4A38"/><path d="M532 878 L748 878 L740 870 L540 870Z" fill="#4A3A2C"/>`;
+  s += `<path d="M770 830 Q820 790 880 830Z" fill="#B49E80"/>`;
+  s += `<rect x="760" y="826" width="40" height="4" fill="#7A5530" transform="rotate(-25 760 826)"/>`;
+  // shovel
+  s += `<path d="M846 800 L820 760" stroke="#7A5530" stroke-width="4"/><path d="M848 798 l10 18 l-14 6 l-8 -16z" fill="#6E6B64"/>`;
+
+  // ===== WORKER WITHOUT HELMET carrying planks (#1) =====
+  s += worker(830,940,1.15,{h:null,pose:'carry',f:1,shirt:'#5B6E5A',skin:SK[0]});
+  s += `<rect x="770" y="848" width="140" height="10" fill="#B8874E" stroke="#7A5530" stroke-width="2" transform="rotate(-6 840 853)"/>`;
+
+  // ===== SAFE worker with wheelbarrow (contrast) =====
+  s += worker(420,960,1.15,{h:'#EBA800',pose:'walk',f:1,shirt:'#4E6E95',g:true,skin:SK[1]});
+  s += `<path d="M445 890 L520 900 L505 935 L455 935Z" fill="#6E8A9B" stroke="#0E0E0E" stroke-width="2"/><circle cx="500" cy="948" r="14" fill="#2E333B"/><path d="M432 880 L460 892" stroke="#2E333B" stroke-width="5"/>`;
+
+  // ===== GAS CYLINDERS: one lying loose (#8), two chained in cage (ok) =====
+  s += `<rect x="1080" y="790" width="80" height="110" fill="none" stroke="#6E6B64" stroke-width="3"/><path d="M1080 790 L1160 790 M1080 820 H1160" stroke="#6E6B64" stroke-width="3"/>`;
+  s += `<rect x="1090" y="805" width="24" height="92" rx="10" fill="#2F6DB5"/><rect x="1124" y="805" width="24" height="92" rx="10" fill="#D8432B"/><path d="M1084 840 Q1120 852 1156 840" stroke="#3A3A38" stroke-width="3" fill="none" stroke-dasharray="5 3"/>`;
+  s += `<g transform="rotate(-8 1000 930)"><rect x="950" y="916" width="104" height="30" rx="13" fill="#D8432B" stroke="#0E0E0E" stroke-width="2"/><rect x="1052" y="922" width="12" height="18" fill="#6E6B64"/><rect x="960" y="916" width="10" height="30" fill="#B5361F"/></g>`;
+
+  // ===== NAIL BOARD in walkway (#10) =====
+  s += `<rect x="1210" y="944" width="130" height="16" fill="#B8874E" stroke="#7A5530" stroke-width="2" transform="rotate(4 1275 952)"/>`;
+  for(let i=0;i<5;i++) s += `<path d="M${1228+i*24} ${944+i*1.7} l2 -14" stroke="#4A4A48" stroke-width="3" stroke-linecap="round"/>`;
+
+  // ===== GRINDER WITHOUT EYE PROTECTION (#9) =====
+  s += `<rect x="1460" y="796" width="110" height="20" fill="#9B9588" stroke="#6E6B64" stroke-width="2"/><rect x="1470" y="816" width="10" height="34" fill="#6E6B64"/><rect x="1552" y="816" width="10" height="34" fill="#6E6B64"/>`;
+  s += worker(1508,872,1.05,{h:'#EBA800',pose:'grind',f:1,g:false,shirt:'#3E4A5C',skin:SK[2]});
+  s += `<circle cx="1540" cy="802" r="10" fill="#4A4A48"/>`;
+  for(let i=0;i<9;i++){const a=-0.4-i*0.22, l=26+((i*37)%30); s += `<path d="M${1542} ${798} l${Math.cos(a)*l} ${Math.sin(a)*l}" stroke="${i%2?'#EBA800':'#F3D27A'}" stroke-width="2.5"/>`;}
+
+  // ===== extra details (no violations) =====
+  // cones + barrier around rebar pile
+  s += `<rect x="600" y="925" width="130" height="30" fill="#8B5A3C"/>`;
+  for(let i=0;i<5;i++) s+=`<path d="M598 ${928+i*6} H732" stroke="#6E4630" stroke-width="2"/>`;
+  [[585,960],[745,960]].forEach(c=> s+=`<path d="M${c[0]-12} ${c[1]} L${c[0]} ${c[1]-36} L${c[0]+12} ${c[1]}Z" fill="#E8692F"/><path d="M${c[0]-7} ${c[1]-14} H${c[0]+7}" stroke="#fff" stroke-width="5"/>`);
+  s += `<path d="M585 935 H745" stroke="#E8692F" stroke-width="4" stroke-dasharray="14 10"/>`;
+  // fire extinguisher by scaffold base
+  s += `<rect x="1068" y="716" width="18" height="42" rx="6" fill="#D8432B"/><path d="M1072 716 v-8 h12" stroke="#0E0E0E" stroke-width="3" fill="none"/>`;
+  // site container / office (left top behind)
+  s += `<rect x="150" y="470" width="0" height="0"/>`;
+  return s;
+}
+
+/* ============ HAZARDS ============ */
+const HZ = [
+ {x:830,y:820,r:75,t:'მუშა ჩაფხუტის გარეშე',
+  w:'თავზე შეიძლება რამე ჩამოუვარდეს ან სადმე დაარტყას.',
+  f:'სამშენებლო მოედანზე ჩაფხუტი ყველას უნდა ეხუროს, გამონაკლისის გარეშე.'},
+ {x:980,y:260,r:85,t:'ხარაჩო მოაჯირის გარეშე',
+  w:'ზედა პლატფორმაზე მუშას ვარდნისგან არაფერი იცავს.',
+  f:'ხარაჩოს ყველა სამუშაო პლატფორმას სჭირდება მოაჯირი, შუა ძელი და ფეხის დამცავი დაფა.'},
+ {x:866,y:240,r:70,t:'გადახურვის კიდეზე, დამცავი ქამრის გარეშე',
+  w:'კიდიდან ერთი ნაბიჯიც საკმარისია ვარდნისთვის.',
+  f:'კიდესთან საჭიროა მოაჯირი ან სრული აღკაზმულობა, მიმაგრებული საიმედო ანკერის წერტილზე.'},
+ {x:210,y:870,r:95,t:'დაზიანებული კაბელი წყლის გუბეში',
+  w:'გაშიშვლებული სადენი წყალში ელექტროშოკის რეალური საფრთხეა.',
+  f:'დაზიანებული კაბელი დაუყოვნებლივ გამორთეთ და შეცვალეთ. კაბელები წყლისგან და გასასვლელებისგან მოშორებით გაიყვანეთ.'},
+ {x:255,y:640,r:85,t:'კიბე აგურებზე დგას',
+  w:'არამდგრად საყრდენზე კიბე შეიძლება გასრიალდეს ან გადაყირავდეს.',
+  f:'კიბე მყარ და სწორ ზედაპირზე დადგით, დაამაგრეთ და ზედა საყრდენს დაახლოებით ერთი მეტრით უნდა სცდებოდეს.'},
+ {x:1212,y:660,r:115,t:'ადამიანი დაკიდებული ტვირთის ქვეშ',
+  w:'ტვირთი შეიძლება ჩამოვარდეს ან გაქანდეს.',
+  f:'ამწის მუშაობისას ტვირთის ქვეშ დგომა აკრძალულია. სამუშაო ზონა შემოფარგლეთ.'},
+ {x:640,y:850,r:100,t:'ღია თხრილი შემოღობვის გარეშე',
+  w:'ადამიანი ან ტექნიკა შეიძლება თხრილში ჩავარდეს.',
+  f:'თხრილი შემოღობეთ, გამაფრთხილებელი ნიშნით მონიშნეთ და ბნელ დროს გაანათეთ.'},
+ {x:1005,y:925,r:62,t:'დაუმაგრებელი, წაქცეული გაზის ბალონი',
+  w:'ვენტილი შეიძლება დაზიანდეს და გაზმა გაჟონოს.',
+  f:'ბალონები ვერტიკალურად, ჯაჭვით დამაგრებული და დამცავი თავსახურით შეინახეთ.'},
+ {x:1520,y:760,r:80,t:'კუთხსახეხით მუშაობა თვალის დაცვის გარეშე',
+  w:'ნაპერწკალი და ნამსხვრევი თვალს მძიმედ აზიანებს.',
+  f:'სახეხი და საჭრელი იარაღით მუშაობისას აუცილებელია დამცავი სათვალე ან სახის ფარი.'},
+ {x:1275,y:945,r:62,t:'ლურსმნიანი ფიცარი გასასვლელში',
+  w:'ამოშვერილი ლურსმანი ფეხს ადვილად გაჭრის.',
+  f:'ლურსმნიანი ფიცარი გასასვლელიდან მოაშორეთ ან ლურსმნები ამოიღეთ. დამცავი ფეხსაცმელიც აუცილებელია.'}
+];
+
+/* ============ GAME ============ */
+const TIME = 60, PEN = 3;
+const $ = id=>document.getElementById(id);
+const svg = $('scene'), NS = 'http://www.w3.org/2000/svg';
+let st;
+function reset(){
+  st = {left:TIME, found:new Set(), order:[], hints:2, wrong:0, running:false, t0:0, last:0, speaker:0};
+  svg.innerHTML = buildScene() + '<g id="marks"></g>';
+  $('found').innerHTML = '0<span>/10</span>';
+  $('hintBtn').textContent = 'მინიშნება · 2'; $('hintBtn').disabled = false;
+  updTimer();
+}
+function updTimer(){
+  const l = Math.max(0, st.left);
+  $('tnum').textContent = Math.ceil(l);
+  $('tfill').style.width = (l/TIME*100)+'%';
+  $('tbar').classList.toggle('low', l<=10);
+}
+function loop(ts){
+  if(!st.running) return;
+  if(st.last) st.left -= (ts-st.last)/1000;
+  st.last = ts; updTimer();
+  if(st.left<=0) return end(false);
+  requestAnimationFrame(loop);
+}
+function start(){
+  reset(); $('start').hidden = true; $('end').hidden = true;
+  st.running = true; st.last = 0; requestAnimationFrame(loop);
+  const r = $('rot'); r.style.opacity = 1; setTimeout(()=>r.style.opacity=0, 4000);
+}
+function pt(e){
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function mark(html){ $('marks').insertAdjacentHTML('beforeend', html); }
+svg.addEventListener('click', e=>{
+  if(!st.running) return;
+  const p = pt(e);
+  let best=-1, bd=1e9;
+  HZ.forEach((h,i)=>{ if(st.found.has(i)) return; const d=Math.hypot(p.x-h.x,p.y-h.y); if(d<h.r && d<bd){bd=d;best=i;} });
+  if(best>=0) return hit(best);
+  // tap on an already-found spot: ignore
+  if(HZ.some((h,i)=>st.found.has(i) && Math.hypot(p.x-h.x,p.y-h.y)<h.r)) return;
+  st.wrong++; st.left -= PEN; updTimer();
+  mark(`<g><path class="xmark" d="M${p.x-16} ${p.y-16} l32 32 M${p.x+16} ${p.y-16} l-32 32"/><text class="pen" x="${p.x+22}" y="${p.y-14}">−${PEN}</text></g>`);
+  if(navigator.vibrate) navigator.vibrate(60);
+});
+function ringFor(i, cls){
+  const h=HZ[i], n=st.order.indexOf(i)+1, r=Math.min(h.r,80);
+  return `<g><circle class="ringbg" cx="${h.x}" cy="${h.y}" r="${r}"/><circle class="ring" cx="${h.x}" cy="${h.y}" r="${r}"/>`+
+    `<circle class="rnumbg" cx="${h.x+r*.72}" cy="${h.y-r*.72}" r="20" stroke="#0E0E0E" stroke-width="3"/><text class="rnum" x="${h.x+r*.72}" y="${h.y-r*.72+11}" text-anchor="middle">${n}</text></g>`;
+}
+function hit(i){
+  st.found.add(i); st.order.push(i);
+  mark(ringFor(i));
+  $('found').innerHTML = st.found.size+'<span>/10</span>';
+  say(st.speaker++%2?'l':'n', HZ[i].t, `${HZ[i].w} <b>სწორად:</b> ${HZ[i].f}`, 4200);
+  if(st.found.size===HZ.length) setTimeout(()=>end(true), 900);
+}
+let bt;
+function say(who, h, p, ms){
+  $('bav').innerHTML = host(who,true); $('bwho').textContent = HOSTS[who].name;
+  $('bh').textContent = h; $('bp').innerHTML = p;
+  $('bubble').classList.add('on'); clearTimeout(bt);
+  if(ms) bt = setTimeout(()=>$('bubble').classList.remove('on'), ms);
+}
+$('bx').onclick = ()=>$('bubble').classList.remove('on');
+$('hintBtn').onclick = ()=>{
+  if(!st.running || st.hints<=0) return;
+  const left = HZ.map((h,i)=>i).filter(i=>!st.found.has(i));
+  if(!left.length) return;
+  const i = left[Math.floor(Math.random()*left.length)], h=HZ[i];
+  st.hints--; $('hintBtn').textContent = 'მინიშნება · '+st.hints; if(!st.hints) $('hintBtn').disabled = true;
+  mark(`<circle class="hintc" cx="${h.x}" cy="${h.y}" r="${h.r+40}"/>`);
+  // scroll the spot into view on narrow screens
+  const stg=$('stage'), sc = svg.getBoundingClientRect().width/1600;
+  stg.scrollTo({left: h.x*sc - stg.clientWidth/2, behavior:'smooth'});
+};
+function end(all){
+  st.running = false; updTimer();
+  $('bubble').classList.remove('on');
+  const n = st.found.size, secs = Math.max(0,Math.ceil(st.left));
+  const pts = n*100 + (all? secs*10 : 0) - st.wrong*10 + st.hints*20*(n?1:0);
+  st.pts = Math.max(0,pts);
+  // show missed spots on the scene too
+  HZ.forEach((h,i)=>{ if(!st.found.has(i)) mark(`<circle class="miss" cx="${h.x}" cy="${h.y}" r="${Math.min(h.r,80)}"/>`); });
+  setTimeout(()=>showEnd(all, n, secs), all?200:600);
+}
+function showEnd(all, n, secs){
+  $('endEyebrow').textContent = all ? `ყველა იპოვე · ${secs} წამი დაგრჩა` : 'დრო ამოიწურა';
+  $('endFound').innerHTML = n+'<span>/10</span>';
+  $('endPts').textContent = st.pts+' ქულა';
+  let v;
+  if(n===10) v=['n','უსაფრთხოების ნამდვილი სპეციალისტი!','ობიექტზე ვერაფერი გამოგეპარა. ინსპექტორებიც ასე ვერ იმუშავებდნენ.'];
+  else if(n>=7) v=['l','კარგი თვალი გაქვს!','სულ ცოტა დაგაკლდა. ქვემოთ ნახე, რა გამოგრჩა.'];
+  else if(n>=4) v=['n','კარგი დასაწყისია','ობიექტზე ბევრი საფრთხე ჯერ კიდევ შეუმჩნეველი დარჩა. სცადე თავიდან.'];
+  else v=['l','ობიექტზე ჯერ ადრეა','არა უშავს, ამისთვის ვართ. გადახედე ახსნებს და კიდევ სცადე.'];
+  $('vav').innerHTML = host(v[0],true); $('vb').textContent = v[1]; $('vs').textContent = v[2];
+  const it = (i,ok,k)=>`<div class="item ${ok?'':'no'}"><div class="n">${ok?k:'!'}</div><div><b>${HZ[i].t}</b><p>${HZ[i].w} <b>სწორად:</b> ${HZ[i].f}</p></div></div>`;
+  const missed = HZ.map((h,i)=>i).filter(i=>!st.found.has(i));
+  let html = '';
+  if(missed.length) html += `<h4>გამოგრჩა · ${missed.length}</h4>` + missed.map(i=>it(i,false)).join('');
+  if(st.order.length) html += `<h4>იპოვე · ${st.order.length}</h4>` + st.order.map((i,k)=>it(i,true,k+1)).join('');
+  $('list').innerHTML = html;
+  $('end').hidden = false; $('end').scrollTop = 0;
+}
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
+$('shareBtn').onclick = async ()=>{
+  const url = location.origin + location.pathname;
+  const text = `„იპოვე დარღვევა“: სამშენებლო ობიექტზე 10-დან ${st.found.size} დარღვევა ვიპოვე (${st.pts} ქულა). შენ რამდენს იპოვი?`;
+  if(navigator.share){ try{ await navigator.share({title:'იპოვე დარღვევა · Safe Corner', text, url}); }catch(e){} }
+  else { try{ await navigator.clipboard.writeText(text+' '+url); toast('ტექსტი დაკოპირდა, ჩასვი სადაც გინდა'); }catch(e){ toast(url); } }
+};
+$('viewBtn').onclick = ()=>{ $('end').hidden = true; viewing = true; };
+let viewing=false;
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && viewing){ $('end').hidden=false; viewing=false; } });
+$('stage').addEventListener('click', ()=>{ if(viewing && !st.running){ $('end').hidden=false; viewing=false; } });
+$('goBtn').onclick = start;
+$('againBtn').onclick = start;
+
+// start screen duo
+const strip = x=>x.replace('<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">','').replace('</svg>','');
+$('duo').innerHTML = `<defs><clipPath id="cpn"><circle cx="110" cy="105" r="98"/></clipPath><clipPath id="cpl"><circle cx="330" cy="105" r="98"/></clipPath></defs><circle cx="110" cy="105" r="98" fill="#E4E1D8"/><circle cx="330" cy="105" r="98" fill="#E4E1D8"/>
+  <g clip-path="url(#cpn)"><g transform="translate(12 7) scale(.98)">${strip(host('n',true))}</g></g><circle cx="110" cy="105" r="98" fill="none" stroke="#0E0E0E" stroke-width="2"/>
+  <g clip-path="url(#cpl)"><g transform="translate(232 7) scale(.98)">${strip(host('l',true))}</g></g><circle cx="330" cy="105" r="98" fill="none" stroke="#0E0E0E" stroke-width="2"/>
+  <text x="110" y="232" font-family="Noto Sans Georgian" font-weight="700" font-size="15" text-anchor="middle">ნიკოლოზ ყოლბაია</text>
+  <text x="330" y="232" font-family="Noto Sans Georgian" font-weight="700" font-size="15" text-anchor="middle">ლევან გრიგალაშვილი</text>`;
+reset();
+</script>
+</body>
+</html>
