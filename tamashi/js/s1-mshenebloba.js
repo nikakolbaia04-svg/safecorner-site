@@ -2,8 +2,8 @@
 SCENES.push({
 id:'mshenebloba', n:'01', title:'სამშენებლო მოედანი', place:'თბილისი', bg:'#E9E5DC',
 items:[
- {id:'c1',x:845,y:850,r:70,t:'მუშა ჩაფხუტის გარეშე',w:'თავზე შეიძლება რამე ჩამოუვარდეს ან სადმე დაარტყას.',f:'სამშენებლო მოედანზე ჩაფხუტი ყველას უნდა ეხუროს, გამონაკლისის გარეშე.'},
- {id:'c2',x:985,y:262,r:72,t:'ხარაჩო მოაჯირის გარეშე',w:'ზედა პლატფორმაზე მუშას ვარდნისგან არაფერი იცავს.',f:'ხარაჩოს ყველა სამუშაო პლატფორმას სჭირდება მოაჯირი, შუა ძელი და ფეხის დამცავი დაფა.'},
+ {id:'c1',x:845,y:850,r:70,t:'დასაქმებული ჩაფხუტის გარეშე',w:'თავზე შეიძლება რამე ჩამოუვარდეს ან სადმე დაარტყას.',f:'სამშენებლო მოედანზე ჩაფხუტი ყველას უნდა ეხუროს, გამონაკლისის გარეშე.'},
+ {id:'c2',x:985,y:262,r:72,t:'ხარაჩო მოაჯირის გარეშე',w:'ზედა პლატფორმაზე დასაქმებულს ვარდნისგან არაფერი იცავს.',f:'ხარაჩოს ყველა სამუშაო პლატფორმას სჭირდება მოაჯირი, შუა ძელი და ფეხის დამცავი დაფა.'},
  {id:'c3',x:866,y:238,r:58,t:'გადახურვის კიდეზე, დამცავი ქამრის გარეშე',w:'კიდიდან ერთი ნაბიჯიც საკმარისია ვარდნისთვის.',f:'კიდესთან საჭიროა მოაჯირი ან სრული აღკაზმულობა, მიმაგრებული საიმედო ანკერის წერტილზე.'},
  {id:'c4',x:205,y:878,r:72,t:'დაზიანებული კაბელი წყლის გუბეში',w:'გაშიშვლებული სადენი წყალში ელექტროშოკის რეალური საფრთხეა.',f:'დაზიანებული კაბელი დაუყოვნებლივ გამორთეთ და შეცვალეთ. კაბელები წყლისგან და გასასვლელებისგან მოშორებით გაიყვანეთ.'},
  {id:'c5',x:236,y:690,r:62,t:'კიბე აგურებზე დგას',w:'არამდგრად საყრდენზე კიბე შეიძლება გასრიალდეს ან გადაყირავდეს.',f:'კიბე მყარ და სწორ ზედაპირზე დადგით, დაამაგრეთ და ზედა საყრდენს დაახლოებით ერთი მეტრით უნდა სცდებოდეს.'},
@@ -51,8 +51,8 @@ build(on){
   // branded fence
   s += `<rect x="0" y="652" width="1600" height="110" fill="#EEECE6"/><rect x="0" y="652" width="1600" height="5" fill="${INK}"/>`;
   for(let x=0;x<=1600;x+=160) s += `<rect x="${x-2}" y="652" width="4" height="110" fill="#BDB7AA"/>`;
-  s += `<circle cx="80" cy="700" r="26" fill="#2F6DB5"/><path d="M62 708 C62 688 71 682 80 682 C89 682 98 688 98 708Z M58 708 h44" fill="#fff" stroke="#fff" stroke-width="3"/>`;
-  s += T(80,742,'ჩაფხუტი',{a:'middle',s:11})+T(80,755,'სავალდებულოა',{a:'middle',s:11});
+  s += `<rect x="10" y="664" width="140" height="88" fill="#FBFAF7" stroke="${INK}" stroke-width="1.5"/><rect x="10" y="664" width="140" height="18" fill="${INK}"/>`+T(80,677,'საინფორმაციო დაფა',{a:'middle',s:9,w:800,c:YEL});
+  [['ობიექტი:','საცხოვრებელი სახლი'],['დამკვეთი:','Safe Corner'],['ვადა:','2026–2027']].forEach((r,i)=>{ s += T(18,698+i*19,r[0],{s:7.5,c:'#6B6A66'})+T(66,698+i*19,r[1],{s:8.5}); });
   s += T(1340,694,'უსაფრთხოება',{a:'middle',s:15,w:800})+T(1340,716,'კადრში.',{a:'middle',s:15,w:800})+`<rect x="1316" y="726" width="48" height="5" fill="${YEL}"/>`;
   // ground
   s += `<rect y="760" width="1600" height="240" fill="url(#s1gnd)"/><rect y="760" width="1600" height="240" fill="url(#s1grav)"/><rect y="757" width="1600" height="6" fill="#BFB4A0"/>`;
@@ -73,7 +73,7 @@ build(on){
   s += `<path d="M1210 520 L1166 566 M1210 520 L1254 566" stroke="#3A3A38" stroke-width="2.5"/>`;
   s += `<rect x="1160" y="566" width="100" height="44" fill="url(#brick)" stroke="#5E3220" stroke-width="2"/><rect x="1156" y="610" width="108" height="10" fill="#9B7B55" stroke="#6E5236" stroke-width="1.5"/></g>`;
   s += on('c6') ? person(1222,792,1,{h:'#FAFAF7',shirt:'#6D5A49',skin:SK[1],pose:'point',f:-1})
-               : person(1262,812,1,{h:'#FAFAF7',shirt:'#6D5A49',skin:SK[1],pose:'wave',f:-1});
+               : person(1244,812,1,{h:'#FAFAF7',shirt:'#6D5A49',skin:SK[1],pose:'wave',f:-1});
   // building
   s += `<rect x="300" y="300" width="580" height="460" fill="url(#s1inner)"/><rect x="320" y="626" width="160" height="134" fill="url(#brick)"/><rect x="700" y="476" width="164" height="134" fill="url(#brick)"/>`;
   s += `<rect x="500" y="626" width="180" height="134" fill="#0E0E0E" opacity=".07"/><rect x="726" y="508" width="44" height="60" fill="#CFC8BA"/><rect x="796" y="508" width="44" height="60" fill="#CFC8BA"/>`;
@@ -94,8 +94,8 @@ build(on){
   s += `<rect x="586" y="652" width="54" height="70" fill="#9AA3A8" stroke="${INK}" stroke-width="2"/>`;
   if(on('c11')){
     s += `<rect x="592" y="658" width="42" height="58" fill="#2E333B"/><path d="M598 666 h30 M598 680 h30 M598 694 h30" stroke="#6E6B64" stroke-width="5"/><path d="M604 700 q6 20 -4 34 M614 700 q10 18 8 36 M622 700 q-2 22 6 32" stroke="#D98B2B" stroke-width="2.5" fill="none"/>`;
-    s += `<path d="M640 652 L668 640 L668 718 L640 722Z" fill="#B3BBBF" stroke="${INK}" stroke-width="2"/><path d="M604 646 l8 -12 l-2 9 l8 -10" stroke="${YEL}" stroke-width="2.5" fill="none" class="flick"/>`;
-  } else s += `<path d="M603 674 l10 0 l-5 -9z" fill="${YEL}" stroke="${INK}" stroke-width="1"/><rect x="630" y="682" width="4" height="10" fill="#6E6B64"/>`;
+    s += `<path d="M640 652 L668 640 L668 718 L640 722Z" fill="#B3BBBF" stroke="${INK}" stroke-width="2"/>`+isoSign('W','elec',644,664,20)+`<path d="M604 646 l8 -12 l-2 9 l8 -10" stroke="${YEL}" stroke-width="2.5" fill="none" class="flick"/>`;
+  } else s += isoSign('W','elec',600,660,26)+`<rect x="630" y="692" width="4" height="10" fill="#6E6B64"/>`;
   // scaffold
   const legEnd = on('c17') ? 734 : 752;
   s += `<g stroke="#6E6B64" stroke-width="5" fill="none"><path d="M900 ${legEnd} V300 M980 ${legEnd} V300 M1060 760 V320"/>`;
@@ -106,7 +106,7 @@ build(on){
   const rails = on('c2') ? [610,460] : [610,460,320];
   rails.forEach(y=> s+=`<path d="M892 ${y-46} H1068 M892 ${y-24} H1068" stroke="${YEL}" stroke-width="5"/><rect x="892" y="${y-12}" width="176" height="12" fill="${YEL}"/>`);
   s += `<g stroke="#9B7B55" stroke-width="4"><path d="M1036 760 L1036 586 M1052 760 L1052 586"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M1036 ${750-i*22} H1052"/>`).join('')}</g>`;
-  s += person(1016,320,1,{f:-1,shirt:'#7A4B3A',skin:SK[3]});
+  s += isoSign('M','harness',906,490,26)+person(1016,320,1,{f:-1,shirt:'#7A4B3A',skin:SK[3]});
   // c18 throwing material
   if(on('c18')){
     s += person(940,610,.9,{h:'#FAFAF7',f:-1,shirt:'#4E6E95',pose:'point'});
@@ -123,10 +123,9 @@ build(on){
     for(let i=1;i<11;i++){const t=i/11; s+=`<path d="M${214+78*t} ${758-338*t} L${244+74*t} ${758-332*t}" stroke-width="4"/>`;}
     s += `</g><path d="M296 462 l18 4" stroke="#3A3A38" stroke-width="3"/>`;
   }
-  // info board
-  s += `<rect x="1470" y="690" width="7" height="72" fill="#6E6B64"/><rect x="1574" y="690" width="7" height="72" fill="#6E6B64"/>`;
-  s += `<rect x="1456" y="540" width="138" height="154" fill="#FBFAF7" stroke="${INK}" stroke-width="2"/><rect x="1456" y="540" width="138" height="28" fill="${YEL}" stroke="${INK}" stroke-width="2"/>`+T(1525,559,'საინფორმაციო დაფა',{a:'middle',s:11,w:800});
-  [['ობიექტი:','საცხოვრებელი სახლი'],['მისამართი:','თბილისი'],['დამკვეთი:','Safe Corner'],['ვადა:','2026–2027']].forEach((r,i)=>{ s += T(1464,586+i*25,r[0],{s:8.5,c:'#6B6A66'})+T(1464,597+i*25,r[1],{s:9.5}); });
+  // Safe Corner SITE SAFETY board (ISO 7010 signs)
+  s += `<rect x="1462" y="690" width="7" height="72" fill="#6E6B64"/><rect x="1572" y="690" width="7" height="72" fill="#6E6B64"/>`;
+  s += safetyBoard(1440,352,158,[['W','load','ყურადღება!','','Overhead loads'],['P','nostand','არ დადგეთ','ტვირთის ქვეშ','Do not stand under loads'],['M','helmet','ჩაფხუტი','სავალდებულოა','Hard hat area'],['M','goggles','დამცავი','სათვალე','Safety goggles'],['M','boots','დამცავი','ფეხსაცმელი','Safety footwear'],['M','vest','სასიგნალო','ჟილეტი','Hi-vis jacket'],['P','smoke','მოწევა','აკრძალულია','No smoking'],['P','walk','უცხო პირთა','შესვლა აკრძალულია','No admittance']]);
   // c4 generator + cable
   s += `<ellipse cx="215" cy="882" rx="122" ry="26" fill="url(#s1pud)"/><ellipse cx="190" cy="876" rx="60" ry="8" fill="#D3E1E3" opacity=".8"/>`;
   s += shadow(56,848,44)+`<rect x="20" y="790" width="72" height="56" rx="4" fill="${YEL}" stroke="${INK}" stroke-width="2"/><rect x="30" y="800" width="30" height="20" fill="#3A3A38"/><circle cx="76" cy="830" r="5" fill="#D8432B"/><path d="M28 834 h36" stroke="${INK}" stroke-width="2"/>`;
@@ -143,7 +142,7 @@ build(on){
   if(!on('c7')){
     s += `<g stroke="#D8432B" stroke-width="5"><path d="M534 800 H776"/><path d="M534 818 H776" stroke="#F4F3EF"/></g>`;
     [534,655,776].forEach(x=> s+=`<path d="M${x} 790 V842" stroke="#3A3A38" stroke-width="4"/>`);
-    s += `<path d="M640 770 l14 -24 l14 24z" fill="${YEL}" stroke="${INK}" stroke-width="2"/>`+T(654,766,'!',{a:'middle',s:14,w:900});
+    s += isoSign('W','excl',634,748,40)+`<path d="M654 788 V800" stroke="#3A3A38" stroke-width="3"/>`;
   }
   // fenced, capped rebar (always OK)
   s += `<rect x="600" y="925" width="130" height="30" fill="#8B5A3C"/>`;
@@ -160,9 +159,9 @@ build(on){
   // cylinders cage + no smoking
   s += `<rect x="1080" y="790" width="82" height="112" fill="none" stroke="#6E6B64" stroke-width="3"/><path d="M1080 820 H1162" stroke="#6E6B64" stroke-width="3"/>`;
   s += `<rect x="1090" y="806" width="24" height="94" rx="10" fill="#2F6DB5"/><rect x="1124" y="806" width="24" height="94" rx="10" fill="#D8432B"/><path d="M1084 842 Q1121 854 1158 842" stroke="#3A3A38" stroke-width="3" fill="none" stroke-dasharray="5 3"/>`;
-  s += `<rect x="1118" y="742" width="5" height="48" fill="#6E6B64"/><circle cx="1120" cy="730" r="19" fill="#fff" stroke="#D8432B" stroke-width="5"/><path d="M1108 732 h18" stroke="${INK}" stroke-width="5"/><path d="M1107 717 L1133 743" stroke="#D8432B" stroke-width="4.5"/>`;
+  s += `<rect x="1118" y="742" width="5" height="48" fill="#6E6B64"/>`+isoSign('P','smoke',1100,710,40)+isoSign('W','flame',1126,796,30);
   // c16 extinguisher
-  s += `<rect x="1066" y="700" width="30" height="14" fill="#D8432B"/>`+`<rect x="1077" y="703" width="8" height="9" rx="2" fill="#fff"/><path d="M1081 703 v-2 h4" stroke="#fff" stroke-width="1.5" fill="none"/>`;
+  s += isoSign('F','ext',1068,690,26);
   if(on('c16')) s += `<path d="M1072 720 h18 v6 h-18z" fill="#6E6B64"/><path d="M1074 726 v26 M1088 726 v26" stroke="#6E6B64" stroke-width="2" stroke-dasharray="3 3"/>`;
   else s += `<rect x="1072" y="716" width="18" height="42" rx="6" fill="#D8432B"/><path d="M1076 716 v-8 h12" stroke="${INK}" stroke-width="3" fill="none"/>`;
   // c14 smoker

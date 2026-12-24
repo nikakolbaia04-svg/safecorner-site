@@ -56,7 +56,7 @@ build(on){
   s += `<rect x="240" y="488" width="150" height="10" fill="#9AA0A4"/><path d="M300 488 V436 Q300 424 314 424 H332 V440" stroke="#8F9498" stroke-width="7" fill="none"/>`;
   s += `<rect x="242" y="472" width="22" height="18" fill="#F4F2EC" stroke="#CFCBC2"/><rect x="360" y="456" width="26" height="34" rx="4" fill="#F4F2EC" stroke="#CFCBC2"/>`;
   // hand wash poster
-  s += `<rect x="232" y="300" width="112" height="96" fill="#FBFAF7" stroke="${INK}" stroke-width="2"/><rect x="232" y="300" width="112" height="22" fill="#2F6DB5"/>`+T(288,316,'ჰიგიენა',{a:'middle',s:11,w:800,c:'#fff'})+`<path d="M268 360 q20 -26 40 0 q-20 18 -40 0z" fill="#9CB6BD"/><circle cx="276" cy="344" r="4" fill="#9CB6BD"/><circle cx="296" cy="338" r="3" fill="#9CB6BD"/>`+T(288,388,'ხელები დაიბანე',{a:'middle',s:10.5,w:700});
+  s += `<rect x="232" y="300" width="112" height="96" fill="#FBFAF7" stroke="${INK}" stroke-width="2"/><rect x="232" y="300" width="112" height="22" fill="#2F6DB5"/>`+T(288,316,'ჰიგიენა',{a:'middle',s:11,w:800,c:'#fff'})+isoSign('M','wash',266,326,44)+T(288,388,'ხელები დაიბანეთ',{a:'middle',s:10.5,w:700});
   // k13 socket
   s += `<rect x="456" y="404" width="30" height="34" rx="3" fill="#F4F3EF" stroke="#8F877A" stroke-width="2"/>`;
   if(on('k13')){
@@ -78,7 +78,7 @@ build(on){
   s += `<rect x="540" y="500" width="380" height="110" fill="url(#s3steel)" stroke="${STD}" stroke-width="2"/><rect x="534" y="488" width="392" height="16" fill="#3A3A38"/>`;
   [600,690,780,870].forEach(x=> s+=`<ellipse cx="${x}" cy="492" rx="30" ry="5" fill="#1A1A1A"/>`);
   for(let i=0;i<6;i++) s+=`<circle cx="${570+i*64}" cy="516" r="7" fill="#1A1A1A"/>`;
-  s += `<rect x="560" y="530" width="340" height="70" fill="#B9BEC2" stroke="${STD}" stroke-width="2"/><rect x="570" y="540" width="320" height="10" fill="#8F9498"/>`;
+  s += `<rect x="560" y="530" width="340" height="70" fill="#B9BEC2" stroke="${STD}" stroke-width="2"/><rect x="570" y="540" width="320" height="10" fill="#8F9498"/>`+isoSign('W','hot',580,556,36)+isoSign('W','hot',1112,524,26);
   // flames under pots
   [600,690,870].forEach(x=> s+=`<path d="M${x-18} 490 q4 -10 8 0 q4 -12 10 0 q4 -10 8 0 q4 -12 10 0" fill="#3B7BD8" opacity=".85" class="flame"/>`);
   // k3 pot handles
@@ -126,10 +126,10 @@ build(on){
   if(on('k15')) s += `<rect x="1156" y="522" width="158" height="72" fill="#1A1A1A"/><rect x="1166" y="540" width="138" height="6" fill="#E8692F" opacity=".7" class="glow"/><path d="M1150 600 L1136 676 H1334 L1320 600Z" fill="#6E7478" stroke="${INK}" stroke-width="2"/><rect x="1166" y="616" width="138" height="40" fill="#2E333B"/><path d="M1180 668 H1290" stroke="#DDE0E2" stroke-width="5"/>`;
   else s += `<rect x="1160" y="528" width="150" height="56" fill="#2E333B"/><path d="M1180 526 H1290" stroke="#DDE0E2" stroke-width="5"/><rect x="1172" y="538" width="126" height="36" fill="#4A4A48"/>`;
   // ---- right wall: k7 extinguisher/blanket, exit k8 ----
-  s += `<rect x="1342" y="350" width="40" height="18" fill="#D8432B"/>`;
+  s += isoSign('F','ext',1348,336,28);
   if(on('k7')) s += `<rect x="1346" y="378" width="32" height="40" fill="none" stroke="#8F877A" stroke-width="2" stroke-dasharray="5 4"/><path d="M1352 430 h20 v6 h-20z" fill="#6E6B64"/>`;
   else s += `<rect x="1346" y="374" width="32" height="40" fill="#D8432B" stroke="${INK}" stroke-width="1.5"/>`+T(1362,398,'საფარი',{a:'middle',s:7,w:800,c:'#fff'})+`<rect x="1352" y="420" width="20" height="50" rx="7" fill="#D8432B" stroke="${INK}" stroke-width="1.5"/><path d="M1356 420 v-8 h12" stroke="${INK}" stroke-width="3" fill="none"/>`;
-  s += `<rect x="1410" y="336" width="116" height="272" fill="#6E8A9B" stroke="${INK}" stroke-width="2"/><path d="M1418 470 h30" stroke="#DADADA" stroke-width="6"/><rect x="1410" y="304" width="116" height="26" fill="#2E8B57"/>`+T(1468,322,'გასასვლელი',{a:'middle',s:12,w:800,c:'#fff'});
+  s += `<rect x="1410" y="336" width="116" height="272" fill="#6E8A9B" stroke="${INK}" stroke-width="2"/><path d="M1418 470 h30" stroke="#DADADA" stroke-width="6"/><rect x="1410" y="300" width="116" height="32" fill="#008A4B"/>`+isoSign('E','exit',1412,302,28)+T(1482,321,'გასასვლელი',{a:'middle',s:11,w:800,c:'#fff'});
   if(on('k8')) s += box(1404,520,70,60,'#C8A06A',{label:true})+box(1470,500,64,80,'#B89363',{label:true})+box(1420,470,56,50,'#D1AC77',{label:true})+box(1410,580,130,30,'#C39A63');
   // brand board above exit area
   s += `<rect x="1380" y="120" width="200" height="80" fill="#EEECE6" stroke="${INK}" stroke-width="2"/>`+scLogo(1392,130,60)+T(1462,156,'SAFE CORNER',{wide:1,w:800,s:12})+`<rect x="1462" y="164" width="106" height="2" fill="${INK}"/>`+T(1462,186,'სამზარეულო',{s:12});
@@ -139,6 +139,7 @@ build(on){
   // k1 wet floor
   if(on('k1')) s += `<path d="M230 720 q40 -24 110 -14 t100 16 q12 18 -40 26 t-120 4 q-60 -8 -50 -32z" fill="#BFD6DC" opacity=".85"/><path d="M260 716 q40 -10 90 0" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>`;
   s += `<rect x="40" y="700" width="44" height="40" rx="4" fill="${YEL}" stroke="${INK}" stroke-width="1.5"/><path d="M60 700 V630" stroke="#9B7B55" stroke-width="5"/><path d="M48 630 h26 l-4 -16 h-18z" fill="#E9E5DC"/>`;
+  if(!on('k1')) s += `<path d="M306 726 L322 668 L338 726" stroke="${YEL}" stroke-width="5" fill="none"/>`+isoSign('W','slip',300,660,44);
   // k14 broken plate
   if(on('k14')) s += `<path d="M530 878 l20 -10 l6 12z M560 884 l16 -4 l-4 14z M540 896 l12 2 l-6 8z M578 868 l10 2 l-4 8z" fill="#F4F2EC" stroke="#BDB7AA" stroke-width="1.5"/><path d="M520 890 q14 -10 30 -4" stroke="#BDB7AA" stroke-width="2" fill="none"/>`;
   // k9 hot pot carrier

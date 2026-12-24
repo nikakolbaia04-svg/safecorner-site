@@ -80,6 +80,7 @@ function person(x,y,s,o){
     g += `<path d="M-14 -125 C-14 -143 -4 -149 2 -149 C11 -149 17 -141 17 -125Z" fill="${o.h}"/>`;
     g += `<path d="M-4 -147 C0 -149 4 -149 6 -148 L5 -126 L-3 -126Z" fill="#fff" opacity=".35"/>`;
     g += `<path d="M-16 -125 L23 -125" stroke="${shade(o.h,-30)}" stroke-width="4" stroke-linecap="round"/>`;
+    g += `<path d="M3 -138 h-3 v8 M7 -138 h3 v3" stroke="${INK}" stroke-width="1.4" fill="none"/><path d="M0 -133 v3 h4" stroke="${o.h===YEL?INK:YEL}" stroke-width="2.2" fill="none"/>`;
   } else if(o.chef){
     g += `<path d="M-12 -128 L-12 -140 C-20 -142 -18 -156 -8 -154 C-6 -164 8 -164 10 -154 C20 -156 22 -142 14 -140 L14 -128Z" fill="#FBFAF7" stroke="#CFCBC2" stroke-width="1.5"/>`;
   } else if(o.cap){
@@ -164,4 +165,54 @@ function host(who, helmet){
     s += `<circle cx="124" cy="48" r="11" fill="#EBA800"/><path d="M118 47v-6h6M130 47v6" stroke="#0E0E0E" stroke-width="2.2" fill="none"/>`;
   }
   return s + '</svg>';
+}
+
+/* ===== ISO 7010-style safety signs =====
+   Pictograms drawn in a 100x100 box. c = pictogram colour. */
+const PICT = {
+  helmet:c=>`<path d="M22 64 C22 36 38 24 50 24 C62 24 78 36 78 64Z" fill="${c}"/><rect x="14" y="62" width="72" height="9" rx="3" fill="${c}"/><rect x="46" y="22" width="8" height="40" fill="${c==='#fff'?'#2F6DB5':'#fff'}" opacity=".35"/>`,
+  goggles:c=>`<path d="M14 44 Q14 36 24 36 H76 Q86 36 86 44 V56 Q86 66 74 66 H60 Q55 66 50 58 Q45 66 40 66 H26 Q14 66 14 56Z" fill="${c}"/><rect x="22" y="44" width="22" height="13" rx="4" fill="#2F6DB5"/><rect x="56" y="44" width="22" height="13" rx="4" fill="#2F6DB5"/>`,
+  ear:c=>`<path d="M26 56 V44 A24 24 0 0 1 74 44 V56" stroke="${c}" stroke-width="7" fill="none"/><rect x="16" y="48" width="18" height="28" rx="7" fill="${c}"/><rect x="66" y="48" width="18" height="28" rx="7" fill="${c}"/>`,
+  boots:c=>`<path d="M30 20 H52 V58 L78 64 Q86 66 86 74 V80 H28Z" fill="${c}"/><rect x="26" y="80" width="62" height="6" fill="${c}"/>`,
+  vest:c=>`<path d="M34 18 L42 18 L50 34 L58 18 L66 18 L80 30 L76 84 H24 L20 30Z" fill="${c}"/><path d="M26 56 H74 M26 68 H74" stroke="#2F6DB5" stroke-width="5"/><path d="M50 34 V84" stroke="#2F6DB5" stroke-width="2"/>`,
+  gloves:c=>`<path d="M32 84 V50 Q32 44 36 44 V22 Q36 18 40 18 Q44 18 44 22 V40 V16 Q44 12 48 12 Q52 12 52 16 V40 V18 Q52 14 56 14 Q60 14 60 18 V42 V26 Q60 22 64 22 Q68 22 68 26 V60 Q68 72 60 84Z" fill="${c}"/>`,
+  harness:c=>`<circle cx="50" cy="20" r="8" fill="${c}"/><path d="M50 30 V62 M50 62 L38 86 M50 62 L62 86 M50 38 L32 54 M50 38 L68 54" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M40 32 L60 60 M60 32 L40 60" stroke="${c==='#fff'?'#2F6DB5':'#fff'}" stroke-width="3"/><path d="M50 30 Q70 20 72 6" stroke="${c}" stroke-width="3" fill="none"/>`,
+  wash:c=>`<path d="M28 18 H62 V26 H44 V34" stroke="${c}" stroke-width="7" fill="none"/><path d="M42 40 l2 8 M46 40 l0 10" stroke="${c}" stroke-width="3"/><path d="M22 70 Q30 56 50 58 Q70 56 78 70 Q66 84 50 80 Q34 84 22 70Z" fill="${c}"/>`,
+  elec:c=>`<path d="M56 18 L34 56 H50 L42 86 L68 44 H52 L62 18Z" fill="${c}"/>`,
+  load:c=>`<path d="M50 14 V30" stroke="${c}" stroke-width="5"/><path d="M50 30 q-8 0 -8 8 q0 8 8 6" stroke="${c}" stroke-width="5" fill="none"/><path d="M50 44 L32 58 M50 44 L68 58" stroke="${c}" stroke-width="4"/><rect x="28" y="58" width="44" height="18" fill="${c}"/><path d="M40 80 V92 M50 80 V92 M60 80 V92" stroke="${c}" stroke-width="3" stroke-dasharray="4 3"/>`,
+  forklift:c=>`<rect x="18" y="20" width="6" height="58" fill="${c}"/><rect x="8" y="70" width="20" height="5" fill="${c}"/><path d="M28 50 H66 L74 62 V76 H28Z" fill="${c}"/><path d="M36 50 V26 H62 V50" stroke="${c}" stroke-width="5" fill="none"/><circle cx="38" cy="80" r="8" fill="${c}"/><circle cx="66" cy="80" r="8" fill="${c}"/>`,
+  hot:c=>`<path d="M30 30 q8 8 0 16 q-8 8 0 16 M50 26 q8 8 0 16 q-8 8 0 16 M70 30 q8 8 0 16 q-8 8 0 16" stroke="${c}" stroke-width="5" fill="none"/><rect x="18" y="74" width="64" height="8" fill="${c}"/>`,
+  slip:c=>`<circle cx="62" cy="18" r="8" fill="${c}"/><path d="M58 28 L44 50 L60 62 L76 70 M44 50 L24 58 M54 36 L74 34 M50 40 L34 30" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M14 84 H86" stroke="${c}" stroke-width="5"/><path d="M30 78 q6 -6 12 0 q6 6 12 0" stroke="${c}" stroke-width="3" fill="none"/>`,
+  flame:c=>`<path d="M50 14 C58 30 74 38 72 60 C70 78 58 86 50 86 C40 86 28 78 28 62 C28 48 38 42 40 30 C46 40 48 44 50 48 C54 40 52 26 50 14Z" fill="${c}"/>`,
+  excl:c=>`<rect x="44" y="24" width="12" height="40" rx="3" fill="${c}"/><circle cx="50" cy="76" r="7" fill="${c}"/>`,
+  smoke:c=>`<rect x="16" y="54" width="54" height="12" fill="${c}"/><rect x="72" y="54" width="10" height="12" fill="${c}"/><path d="M76 48 q-6 -10 2 -20 q6 -8 0 -16" stroke="${c}" stroke-width="4" fill="none"/>`,
+  walk:c=>`<circle cx="52" cy="16" r="8" fill="${c}"/><path d="M50 28 L46 56 L34 84 M46 56 L60 84 M50 32 L32 46 M50 32 L66 48" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none"/>`,
+  phone:c=>`<rect x="34" y="16" width="32" height="68" rx="6" fill="${c}"/><rect x="39" y="26" width="22" height="40" fill="#fff"/>`,
+  exit:c=>`<rect x="58" y="14" width="30" height="72" fill="none" stroke="${c}" stroke-width="5"/><circle cx="34" cy="20" r="8" fill="${c}"/><path d="M32 30 L28 54 L16 76 M28 54 L44 66 L46 86 M32 34 L14 42 M32 34 L50 44" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/>`,
+  ext:c=>`<rect x="36" y="30" width="22" height="54" rx="9" fill="${c}"/><path d="M42 30 V20 H58 L70 30" stroke="${c}" stroke-width="5" fill="none"/><path d="M70 30 Q78 46 72 60" stroke="${c}" stroke-width="4" fill="none"/>`,
+  cross:c=>`<rect x="40" y="18" width="20" height="64" fill="${c}"/><rect x="18" y="40" width="64" height="20" fill="${c}"/>`,
+  nostand:c=>`<rect x="30" y="12" width="40" height="16" fill="${c}"/><path d="M50 28 V36" stroke="${c}" stroke-width="3"/><circle cx="50" cy="48" r="7" fill="${c}"/><path d="M50 58 V74 L42 90 M50 74 L58 90 M50 62 L38 70 M50 62 L62 70" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>`
+};
+function isoSign(kind,pict,x,y,sz){
+  const k=sz/100, g=(inner)=>`<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`;
+  if(kind==='P') return g(`<circle cx="50" cy="50" r="46" fill="#fff"/><g transform="translate(14 14) scale(.72)">${PICT[pict]('#111')}</g><circle cx="50" cy="50" r="41" fill="none" stroke="#D8232A" stroke-width="10"/><path d="M21 21 L79 79" stroke="#D8232A" stroke-width="10"/>`);
+  if(kind==='W') return g(`<path d="M50 6 L96 90 H4Z" fill="#F9A800" stroke="#111" stroke-width="6" stroke-linejoin="round"/><g transform="translate(25 34) scale(.5)">${PICT[pict]('#111')}</g>`);
+  if(kind==='M') return g(`<circle cx="50" cy="50" r="48" fill="#24578E"/><g transform="translate(12 12) scale(.76)">${PICT[pict]('#fff')}</g>`);
+  if(kind==='E') return g(`<rect x="0" y="0" width="100" height="100" fill="#008A4B"/><g transform="translate(10 10) scale(.8)">${PICT[pict]('#fff')}</g>`);
+  if(kind==='F') return g(`<rect x="0" y="0" width="100" height="100" fill="#D8232A"/><g transform="translate(10 10) scale(.8)">${PICT[pict]('#fff')}</g>`);
+  return '';
+}
+/* Safe Corner-branded site safety board (bilingual). x,y top-left, w width, rows [kind,pict,ka1,ka2,en] */
+function safetyBoard(x,y,w,rows){
+  const ch=w*.21, head=w*.34, foot=w*.13, h=head+rows.length*ch+foot;
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FBFAF7" stroke="${INK}" stroke-width="2"/>`;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${head}" fill="${INK}"/>`+scLogo(x+w*.05,y+head*.17,head*.66,'#EEECE6');
+  s+=T(x+w*.33,y+head*.44,'უსაფრთხოების დაფა',{s:w*.054,w:800,c:'#EEECE6'})+T(x+w*.33,y+head*.76,'SITE SAFETY',{s:w*.07,w:800,wide:1,c:YEL});
+  rows.forEach((r,i)=>{ const cy=y+head+i*ch;
+    if(i) s+=`<path d="M${x+4} ${cy} H${x+w-4}" stroke="#0E0E0E26" stroke-width="1"/>`;
+    s+=isoSign(r[0],r[1],x+w*.04,cy+ch*.12,ch*.76);
+    const tx=x+w*.04+ch*.9;
+    s+=T(tx,cy+ch*.42,r[2]+(r[3]?' '+r[3]:''),{s:ch*.2,w:800})+T(tx,cy+ch*.76,r[4]||'',{s:ch*.17,w:700,wide:1,c:'#6B6A66'}); });
+  s+=`<rect x="${x}" y="${y+h-foot}" width="${w}" height="${foot}" fill="${YEL}"/>`+T(x+w*.05,y+h-foot*.34,'უსაფრთხოება კადრში.',{s:w*.04,w:800})+T(x+w*.95,y+h-foot*.34,'SAFECORNER.GE',{a:'end',s:w*.034,w:800,wide:1});
+  return s;
 }
