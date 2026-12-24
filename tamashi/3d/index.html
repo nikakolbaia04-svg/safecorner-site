@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>იპოვე დარღვევა 3D · Safe Corner</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23EBA800'/%3E%3Cpath d='M28 44V28h16M56 28h16v16M72 56v16H56' fill='none' stroke='%230E0E0E' stroke-width='5'/%3E%3Cpath d='M28 56v16h18' fill='none' stroke='%230E0E0E' stroke-width='9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+Georgian:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEECE6;--bg2:#E4E1D8;--ink:#0E0E0E;--ink2:#3A3A38;--muted:#6B6A66;--y:#EBA800;--y2:#EBBD45;--red:#D8432B;--line:#0E0E0E1f;--wide:"Archivo",sans-serif;--ka:"Noto Sans Georgian",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--ka);overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+svg.i{width:1em;height:1em;display:block}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--bg);flex:0 0 auto;z-index:3}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.brand svg{width:34px;height:34px}
+.brand b{font-family:var(--wide);font-stretch:125%;font-weight:800;font-size:15px;display:block;line-height:1.1}
+.brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.badge{font-family:var(--wide);font-weight:900;font-size:12px;background:var(--y);padding:3px 7px;letter-spacing:.06em}
+.timer{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.tbar{flex:1;height:6px;background:#0E0E0E14;position:relative;overflow:hidden}
+.tbar i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--y);transition:width .25s linear}
+.tbar.low i{background:var(--red)}
+.tnum{font-family:var(--wide);font-weight:800;font-size:26px;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.found{font-family:var(--wide);font-weight:800;font-size:26px;white-space:nowrap}
+.found span{color:var(--muted);font-size:17px}
+.tool{border:1.5px solid var(--ink);height:38px;padding:0 12px;font-weight:600;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tool:hover{background:var(--ink);color:var(--bg)}
+.tool:disabled{opacity:.3}
+.stage{flex:1;position:relative;overflow:hidden;background:#E9E5DC}
+canvas#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas#c:active{cursor:grabbing}
+.help{position:absolute;left:14px;bottom:14px;background:#0E0E0Ed9;color:#fff;font-size:12.5px;padding:8px 12px;z-index:2;transition:opacity .5s;pointer-events:none;max-width:calc(100% - 28px)}
+.pen{position:absolute;font-family:var(--wide);font-weight:900;color:var(--red);font-size:26px;pointer-events:none;animation:rise .8s forwards;z-index:3}
+@keyframes rise{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-150%)}}
+.bubble{position:absolute;left:50%;top:12px;transform:translate(-50%,-16px);width:min(640px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;background:#FBFAF7;border:1.5px solid var(--ink);padding:12px 34px 12px 12px;box-shadow:6px 6px 0 var(--y);opacity:0;pointer-events:none;transition:.25s;z-index:4}
+.bubble.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.av{background:var(--bg2);border-radius:50%;overflow:hidden;border:1.5px solid var(--ink)}
+.av svg{width:100%;height:100%;display:block}
+.bubble .av{flex:0 0 60px;height:60px}
+.bubble .who{font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
+.bubble .who i{font-style:normal;font-family:var(--wide);font-weight:900;color:var(--ink);background:var(--y);padding:0 6px}
+.bubble h3{font-size:16px;font-weight:800;margin:2px 0 3px;line-height:1.3}
+.bubble p{font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.bubble .x{position:absolute;top:4px;right:8px;font-size:22px;color:var(--muted)}
+.ov{position:fixed;inset:0;background:#EEECE6f2;z-index:10;display:flex;overflow:auto}
+.ov[hidden]{display:none}
+.wrap{margin:auto;width:min(920px,100%);padding:26px 22px 34px}
+.frame{position:relative;padding:38px 36px;background:var(--bg)}
+.frame>i{position:absolute;width:40px;height:40px;border:0 solid var(--ink)}
+.frame>.c1{top:0;left:0;border-top-width:3px;border-left-width:3px}
+.frame>.c2{top:0;right:0;border-top-width:3px;border-right-width:3px}
+.frame>.c3{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px}
+.frame>.c4{bottom:0;left:0;width:58px;height:58px;border-bottom-width:9px;border-left-width:9px;border-color:var(--y)}
+.eyebrow{font-size:13px;color:var(--muted);font-weight:600}
+.title{font-size:clamp(36px,5.6vw,60px);font-weight:800;line-height:1.05;margin:10px 0 14px}
+.title em{font-style:normal;background:linear-gradient(transparent 64%,var(--y) 64%)}
+.lead{font-size:16px;line-height:1.6;color:var(--ink2);max-width:620px}
+.go{display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:17px 30px;font-weight:700;font-size:17px}
+.go:hover{background:var(--y);color:var(--ink)}
+.ghost{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);padding:15px 20px;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}
+.ghost:hover{background:var(--ink);color:var(--bg)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px;border-top:1px solid #0E0E0E26}
+.tips div{padding:12px 12px 0 0;font-size:13px;color:var(--ink2)}
+.tips b{display:block;font-family:var(--wide);font-weight:900;font-size:22px}
+.score{font-family:var(--wide);font-weight:900;font-size:clamp(64px,11vw,110px);line-height:1}
+.score span{color:var(--muted);font-size:.42em}
+.list{margin-top:24px;border-top:1px solid #0E0E0E26}
+.item{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #0E0E0E1a}
+.item .n{font-family:var(--wide);font-weight:900;width:36px;height:36px;display:grid;place-items:center;background:var(--y)}
+.item.no .n{background:transparent;border:2px solid var(--red);color:var(--red)}
+.item b{font-size:14.5px}.item p{font-size:13px;color:var(--ink2);line-height:1.5;margin-top:3px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--muted);z-index:1}
+@media (max-width:720px){
+  .bar{gap:8px;padding:8px 10px}.brand b,.brand small{display:none}.brand svg{width:30px;height:30px}
+  .tnum,.found{font-size:21px}.found span{font-size:14px}.tool{height:34px;padding:0 9px;font-size:12px}.tool .tx{display:none}
+  .frame{padding:26px 16px}.tips{grid-template-columns:1fr}
+  .bubble .av{flex-basis:46px;height:46px}.bubble h3{font-size:14.5px}.bubble p{font-size:12.5px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sc" viewBox="0 0 340 340"><path d="M0 0h120v20H20v100H0z" fill="currentColor"/><path d="M340 0H220v20h100v100h20z" fill="currentColor"/><path d="M340 340H220v-20h100V220h20z" fill="currentColor"/><path d="M0 164h32v144h144v32H0z" fill="#EBA800"/><text x="172" y="222" text-anchor="middle" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="150" fill="currentColor" letter-spacing="-4">SC</text></symbol>
+  <symbol id="ic-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="ic-cam" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2M18 2v4h-4M6 22v-4h4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<div id="app">
+  <div class="bar">
+    <a class="brand" href="../"><svg><use href="#sc"/></svg><div><b>SAFE CORNER</b><small>იპოვე დარღვევა</small></div></a>
+    <span class="badge">3D · ბეტა</span>
+    <div class="timer"><div class="tbar" id="tbar"><i id="tfill"></i></div><div class="tnum" id="tnum">90</div></div>
+    <div class="found" id="found">0<span>/0</span></div>
+    <button class="tool" id="camBtn" title="ხედის დაბრუნება"><svg class="i"><use href="#ic-cam"/></svg><span class="tx">ხედი</span></button>
+    <button class="tool" id="hintBtn"><svg class="i"><use href="#ic-hint"/></svg><span class="tx">მინიშნება</span>&nbsp;<span id="hintN">2</span></button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="loading" id="loading">იტვირთება…</div>
+    <canvas id="c"></canvas>
+    <div class="help" id="help">მოატრიალე თითით ან მაუსით · გაადიდე ორი თითით ან ბორბლით · დარღვევას დააჭირე</div>
+    <div class="bubble" id="bubble"><button class="x" id="bx">×</button><div class="av" id="bav"></div><div><div class="who"><i id="bn"></i><span id="bwho"></span></div><h3 id="bh"></h3><p id="bp"></p></div></div>
+  </div>
+</div>
+<div class="ov" id="start"><div class="wrap"><div class="frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+  <div class="eyebrow">Safe Corner · თამაში · 3D ბეტა</div>
+  <h1 class="title">იპოვე დარღვევა <em>3D</em></h1>
+  <p class="lead">სამშენებლო ობიექტი ახლა სამ განზომილებაშია. შემოუარე ყველა მხრიდან, ჩაიხედე ხარაჩოზე და გადახურვაზე და იპოვე დამალული დარღვევები, სანამ დრო ამოიწურება.</p>
+  <div class="tips"><div><b>90 წმ</b>მთელ ობიექტზე</div><div><b>8</b>დარღვევა ყოველ თამაშში, სხვადასხვა</div><div><b>−3 წმ</b>ყოველ არასწორ დაჭერაზე</div></div>
+  <div class="btns"><button class="go" id="goBtn">დაწყება →</button><a class="ghost" href="../">2D ვერსია</a></div>
+</div></div></div>
+<div class="ov" id="end" hidden><div class="wrap"><div class="frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+  <div class="eyebrow" id="endEb"></div>
+  <div class="score" id="endN"></div>
+  <div class="btns"><button class="go" id="againBtn">თავიდან ↻</button><button class="ghost" id="viewBtn">ობიექტის ნახვა</button><a class="ghost" href="../">2D ვერსია</a></div>
+  <div class="list" id="list"></div>
+</div></div></div>
+
+<script src="../js/art.js?v=4"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './lib/OrbitControls.js';
+
+const $ = id=>document.getElementById(id);
+try{ await Promise.race([Promise.all([document.fonts.load('800 40px Archivo'),document.fonts.load('900 40px Archivo'),document.fonts.load('800 30px "Noto Sans Georgian"'),document.fonts.load('700 30px "Noto Sans Georgian"')]),new Promise(r=>setTimeout(r,4000))]); }catch(e){}
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#EFEAE0');
+scene.fog = new THREE.Fog('#EFEAE0', 70, 150);
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 400);
+const HOME0 = new THREE.Vector3(19,12.5,22), HOME = {pos:HOME0.clone(), tgt:new THREE.Vector3(-1,3.5,0)};
+camera.position.copy(HOME.pos);
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(HOME.tgt); controls.enableDamping = true; controls.dampingFactor = .08;
+controls.maxPolarAngle = Math.PI*.47; controls.minDistance = 6; controls.maxDistance = 70; controls.enablePan = true; controls.screenSpacePanning = false;
+controls.autoRotate = true; controls.autoRotateSpeed = .6;
+
+// lights
+scene.add(new THREE.HemisphereLight('#FFF7E8','#B9AE98', 1.25));
+const sun = new THREE.DirectionalLight('#FFF2DC', 2.2);
+sun.position.set(22,34,16); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:100}); sun.shadow.bias=-.0004; sun.shadow.normalBias=.03;
+scene.add(sun);
+
+/* ---------- helpers ---------- */
+const MAT = {};
+const mat = (c,o)=>{ const k=c+JSON.stringify(o||{}); return MAT[k] || (MAT[k]=new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.85, metalness:0},o||{}))); };
+function add(parent, geo, m, x,y,z, o){ const me=new THREE.Mesh(geo, typeof m==='string'?mat(m):m); me.position.set(x,y,z); me.castShadow=true; me.receiveShadow=true; if(o&&o.r) me.rotation.set(o.r[0],o.r[1],o.r[2]); if(o&&o.noShadow){me.castShadow=false;} parent.add(me); return me; }
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d), C=(r1,r2,h,s)=>new THREE.CylinderGeometry(r1,r2,h,s||16), S=(r)=>new THREE.SphereGeometry(r,20,14);
+function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); draw(x,w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
+function logoCtx(x,X,Y,S,col){ const k=S/340; x.fillStyle=col||'#0E0E0E'; [[0,0,120,20],[0,0,20,120],[220,0,120,20],[320,0,20,120],[220,320,120,20],[320,220,20,120]].forEach(r=>x.fillRect(X+r[0]*k,Y+r[1]*k,r[2]*k,r[3]*k)); x.fillStyle='#EBA800'; x.fillRect(X,Y+164*k,32*k,176*k); x.fillRect(X,Y+308*k,176*k,32*k); x.fillStyle=col||'#0E0E0E'; x.font=`900 ${150*k}px Archivo`; x.textAlign='center'; x.textBaseline='alphabetic'; x.fillText('SC',X+172*k,Y+222*k); x.textAlign='left'; }
+function svgImg(svgStr){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgStr); }); }
+const isoImg = async (k,p)=> svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">${isoSign(k,p,0,0,100)}</svg>`);
+
+/* ---------- people ---------- */
+const SKIN=['#E2B08C','#C98F68','#EDC3A1','#B57B56'];
+function person(o){
+  o=Object.assign({helmet:'#EBA800',vest:true,shirt:'#4E6E95',pants:'#2E333B',skin:SKIN[0],pose:'stand',harness:false,goggles:false,ear:false},o);
+  const g=new THREE.Group();
+  const legL=add(g,B(.17,.86,.2),o.pants,-.11,.43,0), legR=add(g,B(.17,.86,.2),o.pants,.11,.43,0);
+  add(g,B(.2,.1,.3),'#1A1A1A',-.11,.05,.04); add(g,B(.2,.1,.3),'#1A1A1A',.11,.05,.04);
+  add(g,B(.46,.62,.26),o.shirt,0,1.17,0);
+  if(o.vest){ add(g,B(.48,.5,.28),'#EBA800',0,1.12,0); add(g,B(.49,.05,.29),'#F4F3EF',0,1.0,0); add(g,B(.49,.05,.29),'#F4F3EF',0,1.1,0); }
+  if(o.harness){ add(g,B(.5,.06,.3),'#C0392B',0,.92,0); add(g,B(.06,.6,.3),'#C0392B',-.12,1.18,0,{r:[0,0,.35]}); add(g,B(.06,.6,.3),'#C0392B',.12,1.18,0,{r:[0,0,-.35]}); }
+  const arm=(side,rx,rz)=>{ const a=new THREE.Group(); a.position.set(side*.3,1.44,0); add(a,B(.13,.62,.15),o.shirt,0,-.3,0); add(a,S(.07),'#3A3A38',0,-.62,0); a.rotation.set(rx,0,rz); g.add(a); return a; };
+  if(o.pose==='carry'){ arm(-1,-1.2,0); arm(1,-1.2,0); }
+  else if(o.pose==='smoke'){ arm(-1,0,.08); const a=arm(1,-2.3,-.2); add(a,B(.02,.02,.1),'#F4F3EF',0,-.68,.05); }
+  else if(o.pose==='point'){ arm(-1,0,.08); arm(1,-2.6,0); }
+  else if(o.pose==='work'){ arm(-1,-.9,.1); arm(1,-.9,-.1); }
+  else { arm(-1,0,.08); arm(1,0,-.08); }
+  add(g,C(.07,.07,.1,10),o.skin,0,1.52,0);
+  add(g,S(.15),o.skin,0,1.7,0);
+  add(g,B(.05,.04,.02),'#1C1816',-.06,1.72,.14,{noShadow:1}); add(g,B(.05,.04,.02),'#1C1816',.06,1.72,.14,{noShadow:1});
+  if(o.goggles) add(g,B(.26,.07,.06),'#7FA3B3',0,1.72,.13);
+  if(o.ear){ add(g,C(.06,.06,.06,12),'#C0392B',-.16,1.7,0,{r:[0,0,Math.PI/2]}); add(g,C(.06,.06,.06,12),'#C0392B',.16,1.7,0,{r:[0,0,Math.PI/2]}); }
+  if(o.helmet){ const h=new THREE.Mesh(new THREE.SphereGeometry(.18,20,12,0,Math.PI*2,0,Math.PI/2), mat(o.helmet,{roughness:.45})); h.position.set(0,1.76,0); h.castShadow=true; g.add(h); add(g,C(.23,.23,.025,22),o.helmet,0,1.765,.02); }
+  else add(g,new THREE.SphereGeometry(.155,18,10,0,Math.PI*2,0,Math.PI/2.3),'#2A2320',0,1.73,-.01);
+  return g;
+}
+
+/* ---------- static world ---------- */
+const world = new THREE.Group(); scene.add(world);
+// ground
+const gTex = canvasTex(512,512,(x,w,h)=>{ x.fillStyle='#D3CAB7'; x.fillRect(0,0,w,h); for(let i=0;i<5000;i++){ x.fillStyle=Math.random()<.5?'#C5BBA6':'#DCD4C2'; x.fillRect(Math.random()*w,Math.random()*h,2,2);} });
+gTex.wrapS=gTex.wrapT=THREE.RepeatWrapping; gTex.repeat.set(10,10);
+const ground = add(world,new THREE.PlaneGeometry(160,160), new THREE.MeshStandardMaterial({map:gTex,roughness:1}),0,0,0,{r:[-Math.PI/2,0,0]}); ground.castShadow=false;
+// Tbilisi skyline backdrop
+const skyTex = canvasTex(2048,512,(x,w,h)=>{
+  x.clearRect(0,0,w,h);
+  x.fillStyle='#E2DBCD'; x.beginPath(); x.moveTo(0,330); x.bezierCurveTo(300,240,520,200,800,190); x.bezierCurveTo(1000,180,1100,120,1300,110); x.bezierCurveTo(1500,100,1700,220,2048,250); x.lineTo(2048,512); x.lineTo(0,512); x.fill();
+  x.strokeStyle='#BDB39F'; x.lineWidth=5; x.beginPath(); x.moveTo(1270,112); x.lineTo(1300,-10+40); x.lineTo(1330,112); x.stroke(); x.fillStyle='#BDB39F'; x.fillRect(1288,20,24,18); x.fillRect(1298,0,4,24);
+  x.fillStyle='#D0C6B2'; x.fillRect(360,250,240,140); x.fillRect(400,190,160,64); x.fillRect(440,140,80,54); x.beginPath(); x.arc(480,142,42,Math.PI,0); x.fill(); x.fillRect(476,60,8,44); x.fillRect(466,72,28,6);
+  x.fillStyle='#CEC4AF'; x.fillRect(1600,190,220,24); for(let i=0;i<14;i++) x.fillRect(1604+i*16,178,9,12); x.fillRect(1640,150,30,44); x.fillRect(1760,140,34,54);
+  
+});
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(260,65), new THREE.MeshBasicMaterial({map:skyTex,transparent:true,fog:false,opacity:.75}));
+sky.position.set(0,2,-95); world.add(sky);
+
+// building frame: x -10..2, z -6..2, floors every 3 m
+const BLD={x0:-10,x1:2,z0:-6,z1:2};
+for(const y of [3,6,9]) add(world,B(12.4,.3,8.4),'#B8B1A3',-4,y,-2);
+for(const x of [-10,-6,-2,2]) for(const z of [-6,-2,2]) add(world,B(.4,9,.4),'#C9C2B4',x,4.5,z);
+add(world,B(12,.2,8),'#BDB6A8',-4,.1,-2); // ground slab
+// infill walls
+const brickTex = canvasTex(256,128,(x,w,h)=>{ x.fillStyle='#B9673F'; x.fillRect(0,0,w,h); x.strokeStyle='#93502F'; x.lineWidth=3; for(let r=0;r<8;r++){ x.beginPath(); x.moveTo(0,r*16); x.lineTo(w,r*16); x.stroke(); for(let k=0;k<5;k++){ const bx=(k*64+(r%2)*32)%w; x.beginPath(); x.moveTo(bx,r*16); x.lineTo(bx,r*16+16); x.stroke(); } } });
+brickTex.wrapS=brickTex.wrapT=THREE.RepeatWrapping; brickTex.repeat.set(2,1.5);
+const brickM = new THREE.MeshStandardMaterial({map:brickTex,roughness:.95});
+add(world,B(3.6,2.8,.25),brickM,-8,1.5,-5.9); add(world,B(3.6,2.8,.25),brickM,0,4.5,-5.9); add(world,B(.25,2.8,3.6),brickM,-9.9,1.5,-4);
+add(world,B(3.6,2.8,.25),'#DAD3C5',-4,1.5,-5.95); add(world,B(3.6,2.8,.25),'#DAD3C5',-8,4.5,-5.95);
+// rebar on roof
+for(let x=-9.8;x<=1.8;x+=.8) add(world,C(.03,.03,.7,6),'#7C4A33',x,9.5,1.95);
+// branded banner on building front
+const banTex = canvasTex(512,384,(x,w,h)=>{ x.fillStyle='#EEECE6'; x.fillRect(0,0,w,h); x.strokeStyle='#0E0E0E'; x.lineWidth=8; x.strokeRect(4,4,w-8,h-8); logoCtx(x,40,40,150); x.fillStyle='#0E0E0E'; x.font='800 54px Archivo'; x.fillText('SAFE',220,100); x.fillText('CORNER',220,160); x.fillRect(40,230,w-80,5); x.font='700 44px "Noto Sans Georgian"'; x.fillText('ობიექტი №1',40,310); });
+add(world,new THREE.PlaneGeometry(3.4,2.55), new THREE.MeshStandardMaterial({map:banTex,roughness:.9}),-4,7.5,2.22,{noShadow:1});
+// scaffold x 2.6..5.4, z -5..2
+const scf = new THREE.Group(); world.add(scf);
+for(const x of [2.7,5.3]) for(const z of [-5,-1.5,2]) add(scf,C(.05,.05,10.4,8),'#8F8B84',x,5.2,z);
+for(const y of [3,6,9]) add(scf,B(2.8,.08,7.2),'#B8874E',4,y,-1.5);
+for(const y of [1.5,4.5,7.5]) for(const z of [-5,-1.5,2]) add(scf,C(.03,.03,2.7,6),'#8F8B84',4,y,z,{r:[0,0,Math.PI/2.6]});
+// crane
+const crane = new THREE.Group(); crane.position.set(15,0,-9); world.add(crane);
+const yel = mat('#E3A000',{roughness:.6});
+add(crane,B(2,.6,2),'#8F877A',0,.3,0);
+for(const [dx,dz] of [[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]]) add(crane,B(.12,24,.12),yel,dx,12.3,dz);
+for(let y=1;y<24;y+=1.6){ add(crane,B(1.5,.08,.08),yel,0,y,.7); add(crane,B(1.5,.08,.08),yel,0,y,-.7); add(crane,B(.08,.08,1.5),yel,.7,y,0); add(crane,B(.08,.08,1.5),yel,-.7,y,0); add(crane,B(.06,2.2,.06),yel,0,y+.8,.7,{r:[0,0,.75]}); add(crane,B(.06,2.2,.06),yel,.7,y+.8,0,{r:[.75,0,0]}); }
+add(crane,B(1.6,1.6,1.6),yel,0,25,0);
+add(crane,B(1.2,1.2,1.2),'#EBA800',1.1,24,1);
+const jibL=24; add(crane,B(jibL,.6,.8),yel,-jibL/2+2,25.6,0);
+add(crane,B(6,.6,.8),yel,4,25.6,0); add(crane,B(2,1.8,1.4),'#8F877A',6.5,24.6,0);
+add(crane,B(.3,3,.3),yel,0,27.5,0);
+add(crane,B(.9,.4,1),'#3A3A38',-7,25.1,0);
+const hook=new THREE.Group(); hook.position.set(-7,25,0); crane.add(hook); add(hook,C(.02,.02,19.4,4),'#222',0,-9.7,0); add(hook,B(.3,.3,.3),'#EBA800',0,-19.5,0); add(hook,B(1.8,.12,1.2),'#B8874E',0,-20.9,0); add(hook,B(1.6,.7,1),brickM,0,-20.5,0); for(const [dx,dz] of [[-.8,-.5],[.8,-.5],[-.8,.5],[.8,.5]]) add(hook,C(.012,.012,1.6,4),'#222',dx/2,-20.0,dz/2,{r:[dz*.6,0,-dx*.6]});
+window.__hook=hook;
+const craneBan = canvasTex(512,96,(x,w,h)=>{ x.fillStyle='#0E0E0E'; x.fillRect(0,0,w,h); x.fillStyle='#EBA800'; x.font='800 60px Archivo'; x.textAlign='center'; x.fillText('SAFE CORNER',w/2,70); });
+add(crane,new THREE.PlaneGeometry(6,1.1),new THREE.MeshBasicMaterial({map:craneBan,side:THREE.DoubleSide}),-5,24.6,.45,{noShadow:1});
+// branded fence (back + sides)
+const fenceTex = canvasTex(1024,256,(x,w,h)=>{ x.fillStyle='#EEECE6'; x.fillRect(0,0,w,h); x.fillStyle='#0E0E0E'; x.fillRect(0,0,w,14); logoCtx(x,40,58,150); x.font='800 52px Archivo'; x.fillText('SAFE CORNER',220,130); x.font='700 40px "Noto Sans Georgian"'; x.fillText('უსაფრთხოება კადრში.',220,190); x.fillStyle='#EBA800'; x.fillRect(220,206,120,10); x.fillStyle='#BDB7AA'; x.fillRect(w-4,0,4,h); });
+const fenceM = new THREE.MeshStandardMaterial({map:fenceTex,roughness:.9});
+for(let x=-26;x<26;x+=8) add(world,B(8,2.2,.1),fenceM,x+4,1.1,-15);
+for(let z=-15;z<15;z+=8){ add(world,B(.1,2.2,8),fenceM,-26,1.1,z+4); add(world,B(.1,2.2,8),fenceM,26,1.1,z+4); }
+
+// Safe Corner SITE SAFETY board (canvas, ISO pictograms)
+async function makeBoard(){
+  const rows=[['W','load','ყურადღება! დაკიდებული ტვირთი','Overhead loads'],['P','nostand','არ დადგეთ ტვირთის ქვეშ','Do not stand under loads'],['M','helmet','ჩაფხუტი სავალდებულოა','Hard hat area'],['M','goggles','დამცავი სათვალე','Safety goggles'],['M','boots','დამცავი ფეხსაცმელი','Safety footwear'],['M','vest','სასიგნალო ჟილეტი','Hi-vis jacket'],['P','smoke','მოწევა აკრძალულია','No smoking'],['P','walk','უცხო პირთა შესვლა აკრძალულია','No admittance']];
+  const imgs = await Promise.all(rows.map(r=>isoImg(r[0],r[1])));
+  const tex = canvasTex(768,1152,(x,w,h)=>{
+    x.fillStyle='#FBFAF7'; x.fillRect(0,0,w,h); x.fillStyle='#0E0E0E'; x.fillRect(0,0,w,190); logoCtx(x,36,30,130,'#EEECE6');
+    x.fillStyle='#EEECE6'; x.font='800 46px "Noto Sans Georgian"'; x.fillText('უსაფრთხოების დაფა',200,90); x.fillStyle='#EBA800'; x.font='800 56px Archivo'; x.fillText('SITE SAFETY',200,160);
+    rows.forEach((r,i)=>{ const y=200+i*114; if(i){ x.fillStyle='#0E0E0E22'; x.fillRect(20,y,w-40,2);} if(imgs[i]) x.drawImage(imgs[i],26,y+12,90,90); x.fillStyle='#0E0E0E'; x.font='800 30px "Noto Sans Georgian"'; x.fillText(r[2],136,y+52); x.fillStyle='#6B6A66'; x.font='700 24px Archivo'; x.fillText(r[3],136,y+88); });
+    x.fillStyle='#EBA800'; x.fillRect(0,h-64,w,64); x.fillStyle='#0E0E0E'; x.font='800 30px "Noto Sans Georgian"'; x.fillText('უსაფრთხოება კადრში.',30,h-22); x.font='800 26px Archivo'; x.textAlign='right'; x.fillText('SAFECORNER.GE',w-30,h-22);
+  });
+  const bd=new THREE.Group(); bd.position.set(15,0,6); bd.rotation.y=-.75; world.add(bd);
+  add(bd,B(.12,2,.12),'#6E6B64',-1.1,1,0); add(bd,B(.12,2,.12),'#6E6B64',1.1,1,0);
+  add(bd,B(2.6,3.9,.08),'#0E0E0E',0,3.7,-.05);
+  add(bd,new THREE.PlaneGeometry(2.5,3.75),new THREE.MeshStandardMaterial({map:tex,roughness:.9}),0,3.7,0,{noShadow:1});
+}
+// sign plane helper
+async function signAt(parent,k,p,x,y,z,size,ry){ const img=await isoImg(k,p); const t=canvasTex(256,256,(c)=>{ if(img) c.drawImage(img,0,0,256,256); }); const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:t,transparent:true})); m.position.set(x,y,z); m.rotation.y=ry||0; parent.add(m); return m; }
+
+// decor: wheelbarrow worker, sand pile, cones, pallets
+const sand = add(world,new THREE.ConeGeometry(2,1.4,24),'#C9B48F',-12,.7,9);
+for(const [x,z] of [[6,10],[7.5,10]]){ add(world,new THREE.ConeGeometry(.25,.7,16),'#E8692F',x,.35,z); }
+const okW = person({goggles:true}); okW.position.set(-7,0,5); okW.rotation.y=.8; world.add(okW);
+add(world,B(1.2,.12,1.2),'#B8874E',6,.06,-10); add(world,B(1.1,.9,1.1),brickM,6,.6,-10);
+
+/* ---------- hazards (bad / safe variants) ---------- */
+const HZ = [
+ {id:'h1',p:[-3,1,7],r:1.3,t:'დასაქმებული ჩაფხუტის გარეშე',w:'თავზე შეიძლება რამე ჩამოუვარდეს ან სადმე დაარტყას.',f:'სამშენებლო მოედანზე ჩაფხუტი ყველას უნდა ეხუროს, გამონაკლისის გარეშე.',
+  build(g,bad){ const p=person({helmet:bad?null:'#EBA800',pose:'carry',shirt:'#5B6E5A'}); p.position.set(-3,0,7); p.rotation.y=-.6; g.add(p); add(g,B(2.4,.06,.2),'#B8874E',-3+.0,1.25,7.4,{r:[0,-.6,0]}); }},
+ {id:'h2',p:[4,10,-1.5],r:1.8,t:'ხარაჩო მოაჯირის გარეშე',w:'ზედა პლატფორმაზე დასაქმებულს ვარდნისგან არაფერი იცავს.',f:'ხარაჩოს ყველა სამუშაო პლატფორმას სჭირდება მოაჯირი, შუა ძელი და ფეხის დამცავი დაფა.',
+  build(g,bad){ const ys=bad?[3,6]:[3,6,9]; ys.forEach(y=>{ add(g,B(.06,.06,7.2),'#EBA800',5.35,y+1,-1.5); add(g,B(.06,.06,7.2),'#EBA800',5.35,y+.5,-1.5); add(g,B(.04,.18,7.2),'#EBA800',5.35,y+.12,-1.5); }); const p=person({shirt:'#7A4B3A',skin:SKIN[3]}); p.position.set(4.8,9.05,-1); p.rotation.y=1.3; g.add(p); }},
+ {id:'h3',p:[1.6,10,1.6],r:1.4,t:'გადახურვის კიდეზე, დამცავი ქამრის გარეშე',w:'კიდიდან ერთი ნაბიჯიც საკმარისია ვარდნისთვის.',f:'კიდესთან საჭიროა მოაჯირი ან სრული აღკაზმულობა, მიმაგრებული საიმედო ანკერის წერტილზე.',
+  build(g,bad){ const p=person({harness:!bad,shirt:'#3E4A5C',skin:SKIN[2]}); p.position.set(1.5,9.15,1.7); p.rotation.y=.3; g.add(p); if(!bad){ const l=add(g,C(.02,.02,2.2,6),'#C0392B',.6,10.1,1.2,{r:[0,0,1.1]}); } }},
+ {id:'h4',p:[8,1.5,-9],r:1.8,t:'ადამიანი დაკიდებული ტვირთის ქვეშ',w:'ტვირთი შეიძლება ჩამოვარდეს ან გაქანდეს.',f:'ამწის მუშაობისას ტვირთის ქვეშ დგომა აკრძალულია. სამუშაო ზონა შემოფარგლეთ.',
+  build(g,bad){ const p=person({helmet:'#FAFAF7',pose:'point',shirt:'#6D5A49',skin:SKIN[1]}); if(bad) p.position.set(8,0,-9); else p.position.set(11.5,0,-4.5); p.rotation.y=-2.4; g.add(p); }},
+ {id:'h5',p:[-1,0,10],r:2.4,t:'ღია თხრილი შემოღობვის გარეშე',w:'ადამიანი ან ტექნიკა შეიძლება თხრილში ჩავარდეს.',f:'თხრილი შემოღობეთ, გამაფრთხილებელი ნიშნით მონიშნეთ და ბნელ დროს გაანათეთ.',
+  build(g,bad){ add(g,B(5,.02,1.4),'#4A3A2C',-1,.01,10,{noShadow:1}); add(g,B(1.2,.6,1.4),'#B49E80',2.4,.3,10); if(!bad){ for(const [x,z,ry] of [[-1,9.1,0],[-1,10.9,0]]) add(g,B(5.4,.12,.05),'#D8432B',x,.9,z); for(const x of [-3.7,1.7]) for(const z of [9.1,10.9]) add(g,B(.08,1,.08),'#3A3A38',x,.5,z); signAt(g,'W','excl',-1,1.5,9.05,.6,0); } }},
+ {id:'h6',p:[9,.4,6],r:1.1,t:'დაუმაგრებელი, წაქცეული გაზის ბალონი',w:'ვენტილი შეიძლება დაზიანდეს და გაზმა გაჟონოს.',f:'ბალონები ვერტიკალურად, ჯაჭვით დამაგრებული და დამცავი თავსახურით შეინახეთ.',
+  build(g,bad){ if(bad) add(g,C(.15,.15,1.3,16),'#D8432B',9,.16,6,{r:[0,.4,Math.PI/2]}); }},
+ {id:'h7',p:[-10.8,2,-.5],r:1.6,t:'კიბე აგურებზე დგას',w:'არამდგრად საყრდენზე კიბე შეიძლება გასრიალდეს ან გადაყირავდეს.',f:'კიბე მყარ და სწორ ზედაპირზე დადგით, დაამაგრეთ და ზედა საყრდენს დაახლოებით ერთი მეტრით უნდა სცდებოდეს.',
+  build(g,bad){ const base=bad?.5:0, len=bad?3:4.4; if(bad) add(g,B(.8,.5,.6),brickM,-11.6,.25,-.5); const L=new THREE.Group(); L.position.set(-11.6,base,-.5); L.rotation.z=-.32; g.add(L); add(L,B(.06,len,.06),'#9B7B55',0,len/2,-.25); add(L,B(.06,len,.06),'#9B7B55',0,len/2,.25); for(let y=.3;y<len;y+=.3) add(L,B(.04,.04,.5),'#9B7B55',0,y,0); }},
+ {id:'h8',p:[-7,.4,10.5],r:1,t:'არმატურა დამცავი თავსახურების გარეშე',w:'ამოშვერილ არმატურაზე დაცემამ შეიძლება მძიმე ჭრილობა გამოიწვიოს.',f:'არმატურის ღეროებს დამცავი თავსახურები უნდა ჰქონდეს, ან ზონა შემოღობილი უნდა იყოს.',
+  build(g,bad){ add(g,B(1.6,.2,.6),'#B3AC9E',-7,.1,10.5); for(let i=0;i<5;i++){ const x=-7.6+i*.3; add(g,C(.025,.025,.9,6),'#7C4A33',x,.6,10.5); if(!bad) add(g,new THREE.SphereGeometry(.07,10,6,0,Math.PI*2,0,Math.PI/2),'#EBA800',x,1.05,10.5); } }},
+ {id:'h9',p:[11.8,1.5,3.6],r:1.2,t:'მოწევა გაზის ბალონებთან',w:'ერთმა ნაპერწკალმაც შეიძლება ხანძარი ან აფეთქება გამოიწვიოს.',f:'ბალონებთან და აალებად მასალებთან მოწევა აკრძალულია. მოსაწევად მხოლოდ სპეციალურად გამოყოფილი ადგილი გამოიყენეთ.',
+  build(g,bad){ const p=person({helmet:'#FAFAF7',pose:bad?'smoke':'stand',shirt:'#56616E',skin:SKIN[3]}); p.position.set(11.8,0,3.6); p.rotation.y=-1.9; g.add(p); }},
+ {id:'h10',p:[-6,1.2,2.25],r:1,t:'ღია ელექტროფარი',w:'გაშიშვლებულ ნაწილებთან შემთხვევითი შეხება ელექტროშოკს იწვევს.',f:'ელექტროფარი ყოველთვის დაკეტილი და მონიშნული უნდა იყოს. მასთან მუშაობა მხოლოდ უფლებამოსილ ელექტრიკოსს შეუძლია.',
+  build(g,bad){ add(g,B(.7,.9,.2),'#9AA3A8',-6,1.3,2.3); if(bad){ add(g,B(.6,.8,.02),'#2E333B',-6,1.3,2.41); const d=add(g,B(.7,.9,.03),'#B3BBBF',-6.7,1.3,2.7,{r:[0,1.1,0]}); for(const y of [1.5,1.3,1.1]) add(g,B(.5,.06,.03),'#6E6B64',-6,y,2.43); signAt(g,'W','elec',-6.85,1.45,2.95,.3,1.1); } else signAt(g,'W','elec',-6,1.4,2.42,.34,0); }},
+ {id:'h11',p:[-14,.2,4],r:1.8,t:'დაზიანებული კაბელი წყლის გუბეში',w:'გაშიშვლებული სადენი წყალში ელექტროშოკის რეალური საფრთხეა.',f:'დაზიანებული კაბელი დაუყოვნებლივ გამორთეთ და შეცვალეთ. კაბელები წყლისგან და გასასვლელებისგან მოშორებით გაიყვანეთ.',
+  build(g,bad){ add(g,new THREE.CircleGeometry(1.6,32),new THREE.MeshStandardMaterial({color:'#A9C3C8',roughness:.15,metalness:.1}),-14,.015,4,{r:[-Math.PI/2,0,0],noShadow:1}); add(g,B(1,.8,.7),'#EBA800',-17,.4,2);
+   const pts = bad? [[-16.5,2],[-15,3.4],[-14,4],[-13,4.6],[-11,5.5]] : [[-16.5,2],[-15.5,1.6],[-13,1.8],[-11.5,3.5],[-11,5.5]];
+   const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],.05,p[1]))); add(g,new THREE.TubeGeometry(curve,40,.04,6),'#151515',0,0,0); if(bad) add(g,S(.09),new THREE.MeshBasicMaterial({color:'#F3B21B'}),-14,.12,4); }},
+ {id:'h12',p:[-10.2,6.6,1.6],r:1,t:'აგურის წყობა სართულის კიდესთან',w:'კიდიდან ჩამოვარდნილი მასალა ქვემოთ მყოფ ადამიანს დაეცემა.',f:'მასალა კიდიდან მოშორებით დააწყვეთ, კიდეს კი მოაჯირი და ფეხის დამცავი დაფა უნდა ჰქონდეს.',
+  build(g,bad){ if(bad) add(g,B(.9,.6,.6),brickM,-9.9,6.45,1.85); else add(g,B(.9,.6,.6),brickM,-7.5,6.45,-3); }}
+];
+
+/* ---------- game ---------- */
+const PICK=8, TIME=90, PEN=3;
+const hzGroup = new THREE.Group(); scene.add(hzGroup);
+const markGroup = new THREE.Group(); scene.add(markGroup);
+let st=null, bt;
+function markerTex(label,miss){ return canvasTex(256,256,(x,w,h)=>{ const c=miss?'#D8432B':'#EBA800'; x.lineCap='square';
+  const L=70; const draw=(col,lw,lw2)=>{ x.strokeStyle=col; x.lineWidth=lw; x.beginPath(); x.moveTo(20,20+L); x.lineTo(20,20); x.lineTo(20+L,20); x.moveTo(236-L,20); x.lineTo(236,20); x.lineTo(236,20+L); x.moveTo(236,236-L); x.lineTo(236,236); x.lineTo(236-L,236); x.stroke(); x.lineWidth=lw2; x.beginPath(); x.moveTo(20,236-L*1.3); x.lineTo(20,236); x.lineTo(20+L*1.3,236); x.stroke(); };
+  draw('#0E0E0E',22,30); draw(c,11,20);
+  x.fillStyle=c; x.fillRect(196,0,60,60); x.strokeStyle='#0E0E0E'; x.lineWidth=6; x.strokeRect(199,3,54,54); x.fillStyle='#0E0E0E'; x.font='900 40px Archivo'; x.textAlign='center'; x.fillText(label,226,44); }); }
+function addMarker(h,label,miss){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTex(String(label),miss),depthTest:false,transparent:true})); sp.position.set(...h.p); const s=h.r*2.1; sp.scale.set(s,s,1); sp.renderOrder=10; markGroup.add(sp); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function reset(){
+  hzGroup.clear(); markGroup.clear();
+  const act = new Set(shuffle(HZ.map(h=>h.id)).slice(0,PICK));
+  HZ.forEach(h=>{ const g=new THREE.Group(); h.build(g, act.has(h.id)); hzGroup.add(g); });
+  st={items:HZ.filter(h=>act.has(h.id)), found:new Set(), order:[], left:TIME, hints:2, wrong:0, running:false, last:0, speaker:0};
+  $('found').innerHTML='0<span>/'+st.items.length+'</span>'; $('hintN').textContent=st.hints; $('hintBtn').disabled=false; upd();
+}
+function upd(){ const l=Math.max(0,st.left); $('tnum').textContent=Math.ceil(l); $('tfill').style.width=(l/TIME*100)+'%'; $('tbar').classList.toggle('low',l<=10); }
+function start(){ reset(); $('start').hidden=true; $('end').hidden=true; st.running=true; controls.autoRotate=false; flyTo(HOME.pos,HOME.tgt); setTimeout(()=>$('help').style.opacity=0,6000); }
+// picking
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let down=null;
+canvas.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; controls.autoRotate=false; });
+canvas.addEventListener('pointerup',e=>{
+  if(!down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>7 || !st || !st.running) return;
+  const r=canvas.getBoundingClientRect(); ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  let best=null, bd=1e9;
+  for(const h of st.items){ if(st.found.has(h.id)) continue; const c=new THREE.Vector3(...h.p); const d=ray.ray.distanceToPoint(c); const tol=h.r*1.05; if(d<tol){ const dist=camera.position.distanceTo(c); if(dist<bd){bd=dist;best=h;} } }
+  if(best) return hit(best);
+  if(st.items.some(h=>st.found.has(h.id) && ray.ray.distanceToPoint(new THREE.Vector3(...h.p))<h.r)) return;
+  st.wrong++; st.left-=PEN; upd(); SNDm();
+  const p=document.createElement('div'); p.className='pen'; p.textContent='−'+PEN; p.style.left=(e.clientX-r.left)+'px'; p.style.top=(e.clientY-r.top)+'px'; $('stage').appendChild(p); setTimeout(()=>p.remove(),900);
+});
+let actx=null; function tone(f,d,t,v,w){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const T0=actx.currentTime+(w||0), o=actx.createOscillator(), g=actx.createGain(); o.type=t||'sine'; o.frequency.value=f; g.gain.setValueAtTime(.0001,T0); g.gain.exponentialRampToValueAtTime(v||.18,T0+.02); g.gain.exponentialRampToValueAtTime(.0001,T0+d); o.connect(g).connect(actx.destination); o.start(T0); o.stop(T0+d+.05);}catch(e){} }
+const SNDh=()=>{tone(880,.16,'triangle',.2);tone(1320,.22,'triangle',.16,.08);}, SNDm=()=>tone(180,.22,'sawtooth',.12);
+function hit(h){ st.found.add(h.id); st.order.push(h.id); addMarker(h,st.order.length); SNDh();
+  $('found').innerHTML=st.found.size+'<span>/'+st.items.length+'</span>';
+  const who=st.speaker++%2?'l':'n'; $('bav').innerHTML=host(who,true); $('bwho').textContent=HOSTS[who]; $('bn').textContent=String(st.order.length).padStart(2,'0'); $('bh').textContent=h.t; $('bp').innerHTML=`${h.w} <b>სწორად:</b> ${h.f}`;
+  $('bubble').classList.add('on'); clearTimeout(bt); bt=setTimeout(()=>$('bubble').classList.remove('on'),4300);
+  if(st.found.size===st.items.length) setTimeout(()=>end(true),900); }
+$('bx').onclick=()=>$('bubble').classList.remove('on');
+// camera fly
+let fly=null;
+function flyTo(pos,tgt){ fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos.clone(),t1:tgt.clone(),k:0}; }
+$('camBtn').onclick=()=>flyTo(HOME.pos,HOME.tgt);
+$('hintBtn').onclick=()=>{ if(!st.running||st.hints<=0) return; const left=st.items.filter(h=>!st.found.has(h.id)); if(!left.length) return; const h=left[Math.floor(Math.random()*left.length)];
+  st.hints--; $('hintN').textContent=st.hints; if(!st.hints) $('hintBtn').disabled=true;
+  const t=new THREE.Vector3(...h.p); const dir=camera.position.clone().sub(controls.target).normalize(); flyTo(t.clone().add(dir.multiplyScalar(9)).setY(Math.max(t.y+3,3)), t); };
+function end(all){ st.running=false; $('bubble').classList.remove('on');
+  st.items.forEach(h=>{ if(!st.found.has(h.id)) addMarker(h,'!',true); });
+  all?[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.18,i*.11)):[392,330,262].forEach((f,i)=>tone(f,.35,'triangle',.16,i*.14));
+  setTimeout(()=>{ $('endEb').textContent=(all?`ყველა იპოვე · ${Math.ceil(st.left)} წამი დაგრჩა`:'დრო ამოიწურა')+' · სამშენებლო მოედანი 3D';
+    $('endN').innerHTML=st.found.size+'<span>/'+st.items.length+'</span>';
+    const it=(h,ok,k)=>`<div class="item ${ok?'':'no'}"><div class="n">${ok?String(k).padStart(2,'0'):'!'}</div><div><b>${h.t}</b><p>${h.w} <b>სწორად:</b> ${h.f}</p></div></div>`;
+    const miss=st.items.filter(h=>!st.found.has(h.id));
+    $('list').innerHTML=miss.map(h=>it(h,false)).join('')+st.order.map((id,k)=>it(HZ.find(h=>h.id===id),true,k+1)).join('');
+    $('end').hidden=false; },all?300:800); }
+$('viewBtn').onclick=()=>{ $('end').hidden=true; setTimeout(()=>{ canvas.addEventListener('pointerup',backOnce,{once:true}); },300); };
+function backOnce(){ if(!st.running) $('end').hidden=false; }
+$('goBtn').onclick=start; $('againBtn').onclick=start;
+
+// loop
+const clock=new THREE.Clock();
+function resize(){ const r=$('stage').getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/r.height; camera.updateProjectionMatrix();
+  const a=camera.aspect, k=a<.8?2.05:a<1.2?1.45:1; HOME.pos.copy(HOME.tgt).add(HOME0.clone().sub(HOME.tgt).multiplyScalar(k)); if(!st||!st.running) camera.position.copy(HOME.pos); }
+addEventListener('resize',resize);
+function frame(){
+  const dt=Math.min(clock.getDelta(),.1);
+  if(st && st.running){ st.left-=dt; upd(); if(st.left<=0) end(false); }
+  if(fly){ fly.k=Math.min(1,fly.k+dt*1.4); const e=fly.k<.5?2*fly.k*fly.k:1-Math.pow(-2*fly.k+2,2)/2; camera.position.lerpVectors(fly.p0,fly.p1,e); controls.target.lerpVectors(fly.t0,fly.t1,e); if(fly.k>=1) fly=null; }
+  if(window.__hook) window.__hook.rotation.z=Math.sin(clock.elapsedTime*.8)*.025;
+  controls.update(); renderer.render(scene,camera); requestAnimationFrame(frame);
+}
+(async()=>{ try{ await document.fonts.load('800 40px Archivo'); await document.fonts.load('800 30px "Noto Sans Georgian"'); }catch(e){}
+  await makeBoard(); signAt(world,'F','ext',2.3,1.6,2.25,.5,0); signAt(world,'M','harness',2.65,4.6,2.05,.6,0);
+  const cage=new THREE.Group(); world.add(cage); add(cage,B(1.4,1.8,.05),'#6E6B64',12.8,.9,2.2); add(cage,C(.15,.15,1.4),'#2F6DB5',12.5,.7,2.5); add(cage,C(.15,.15,1.4),'#D8432B',13.0,.7,2.5); signAt(cage,'P','smoke',12.8,2.1,2.25,.6,0); signAt(cage,'W','flame',12.8,1.45,2.3,.42,0);
+  reset(); resize(); $('loading').remove(); frame(); window.__ready=true; })();
+window.__game={HZ,get st(){return st},camera,controls,start};
+</script>
+</body>
+</html>
