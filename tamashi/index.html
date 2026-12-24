@@ -4,549 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>იპოვე დარღვევა · Safe Corner</title>
+<meta name="description" content="Safe Corner-ის 3D თამაში: იპოვე შრომის უსაფრთხოების დარღვევები სამშენებლო მოედანზე, საწყობსა და სამზარეულოში.">
 <meta name="robots" content="noindex">
-<meta name="description" content="Safe Corner-ის თამაში: იპოვე დარღვევები სამშენებლო მოედანზე, საწყობში და რესტორნის სამზარეულოში.">
 <meta property="og:title" content="იპოვე დარღვევა · Safe Corner">
-<meta property="og:description" content="სამი ობიექტი, ათობით დამალული დარღვევა. რამდენს იპოვი?">
+<meta property="og:description" content="შემოუარე ობიექტს და იპოვე შრომის უსაფრთხოების დარღვევები, სანამ დრო ამოიწურება.">
+<meta property="og:image" content="https://safecorner.ge/tamashi/3d/img/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23EBA800'/%3E%3Cpath d='M28 44V28h16M56 28h16v16M72 56v16H56' fill='none' stroke='%230E0E0E' stroke-width='5'/%3E%3Cpath d='M28 56v16h18' fill='none' stroke='%230E0E0E' stroke-width='9'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+Georgian:wght@400..800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#EEECE6;--bg2:#E4E1D8;--ink:#0E0E0E;--ink2:#3A3A38;--muted:#6B6A66;--y:#EBA800;--y2:#EBBD45;--red:#D8432B;--line:#0E0E0E1f;--wide:"Archivo",sans-serif;--ka:"Noto Sans Georgian",sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--ka);overflow:hidden}
-button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-input{font:inherit}
-svg.i{width:1em;height:1em;display:block}
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--bg);flex:0 0 auto;z-index:3}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);flex:0 0 auto}
-.brand svg{width:34px;height:34px}
-.brand b{font-family:var(--wide);font-stretch:125%;font-weight:800;font-size:15px;letter-spacing:.01em;display:block;line-height:1.1}
-.brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
-.sep{width:1px;align-self:stretch;background:var(--line)}
-.lvl{font-size:12px;color:var(--muted);line-height:1.25;white-space:nowrap}
-.lvl b{display:block;color:var(--ink);font-size:14px}
-.timer{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
-.tbar{flex:1;height:6px;background:#0E0E0E14;position:relative;overflow:hidden}
-.tbar i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--y);transition:width .25s linear}
-.tbar.low i{background:var(--red)}
-.tnum{font-family:var(--wide);font-stretch:110%;font-weight:800;font-size:26px;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
-.found{font-family:var(--wide);font-weight:800;font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.found span{color:var(--muted);font-size:17px}
-.tool{border:1.5px solid var(--ink);height:38px;padding:0 12px;font-weight:600;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:7px}
-.tool:hover{background:var(--ink);color:var(--bg)}
-.tool:disabled{opacity:.3;cursor:default;background:none;color:var(--ink)}
-.tool.on{background:var(--y);border-color:var(--y);color:var(--ink)}
-.tool.sq{width:38px;padding:0;justify-content:center;font-size:16px}
-.stage{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#E9E5DC}
-.stage svg#scene{display:block;height:100%;min-height:330px;width:auto;margin:0 auto;touch-action:manipulation;cursor:crosshair}
-.stage.zoom svg#scene{height:175%}
-/* scene animation */
-.swing{transform-box:view-box;animation:swing 3.2s ease-in-out infinite alternate}
-@keyframes swing{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
-.flick{animation:flick .35s steps(2) infinite}
-@keyframes flick{50%{opacity:.25}}
-.blink{animation:blink 1.6s steps(1) infinite}
-@keyframes blink{50%{opacity:.15}}
-.smoke{animation:smoke 2.4s ease-out infinite}
-@keyframes smoke{0%{opacity:0;transform:translateY(4px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
-.steam{animation:steam 2.2s ease-out infinite}
-.steam:nth-child(2){animation-delay:.7s}.steam:nth-child(3){animation-delay:1.4s}
-@keyframes steam{0%{opacity:0;transform:translateY(6px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-18px)}}
-.shake{animation:shake .12s linear infinite}
-@keyframes shake{50%{transform:translateY(1.5px)}}
-.puff{animation:puff 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes puff{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.25);opacity:.35}}
-.drift{animation:drift 30s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translateX(40px)}}
-.drip{animation:drip 1.8s ease-in infinite}
-@keyframes drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(26px);opacity:0}}
-.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame .3s ease-in-out infinite alternate}
-@keyframes flame{to{transform:scaleY(1.15) scaleX(.94)}}
-.fall{animation:fall 1.6s ease-in infinite}
-@keyframes fall{0%{transform:translate(0,0);opacity:1}85%{opacity:1}100%{transform:translate(-14px,60px);opacity:0}}
-.glow{animation:glow 3s ease-in-out infinite alternate}
-@keyframes glow{to{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.swing,.flick,.blink,.smoke,.steam,.shake,.puff,.drift,.drip,.flame,.fall,.glow{animation:none}}
-/* markers */
-.mk{animation:pop .3s ease-out;transform-box:fill-box;transform-origin:center}
-.mk .o{fill:none;stroke:#0E0E0E;stroke-width:12;stroke-linecap:square}
-.mk .c{fill:none;stroke:var(--y);stroke-width:6;stroke-linecap:square}
-.mk .cs{fill:none;stroke:var(--y);stroke-width:11;stroke-linecap:square}
-.mk .os{fill:none;stroke:#0E0E0E;stroke-width:17;stroke-linecap:square}
-.mk text{font-family:var(--wide);font-weight:900;font-size:22px;fill:var(--ink)}
-.miss .c,.miss .cs{stroke:var(--red)}
-.xmark{stroke:var(--red);stroke-width:6;stroke-linecap:round;animation:fade .7s forwards}
-.pen{font-family:var(--wide);font-weight:800;font-size:28px;fill:var(--red);animation:rise .8s forwards}
-.hintc{fill:none;stroke:var(--y);stroke-width:5;stroke-dasharray:18 12;animation:pulse 1.1s ease-in-out 3}
-@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
-@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
-@keyframes pulse{0%,100%{opacity:0}50%{opacity:1}}
-/* bubble */
-.bubble{position:absolute;left:50%;top:12px;transform:translate(-50%,-16px);width:min(640px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;background:#FBFAF7;border:1.5px solid var(--ink);padding:12px 34px 12px 12px;box-shadow:6px 6px 0 var(--y);opacity:0;pointer-events:none;transition:.25s;z-index:4}
-.bubble.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.av{background:var(--bg2);border-radius:50%;overflow:hidden;border:1.5px solid var(--ink)}
-.av svg{width:100%;height:100%;display:block}
-.bubble .av{flex:0 0 60px;height:60px}
-.bubble .who{font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
-.bubble .who i{font-style:normal;font-family:var(--wide);font-weight:900;color:var(--ink);background:var(--y);padding:0 6px}
-.bubble h3{font-size:16px;font-weight:800;margin:2px 0 3px;line-height:1.3}
-.bubble p{font-size:13.5px;line-height:1.45;color:var(--ink2)}
-.bubble p b{color:var(--ink)}
-.bubble .x{position:absolute;top:4px;right:8px;font-size:22px;color:var(--muted)}
-/* overlays */
-.ov{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;overflow:auto}
-.ov[hidden]{display:none}
-.wrap{margin:auto;width:min(1160px,100%);padding:26px 22px 34px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-.top .brand svg{width:40px;height:40px}.top .brand b{font-size:17px}
-.top .r{display:flex;gap:14px;align-items:center}
-.top a.home{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid #0E0E0E33}
-.frame{position:relative;padding:38px 36px}
-.frame>i{position:absolute;width:40px;height:40px;border:0 solid var(--ink)}
-.frame>.c1{top:0;left:0;border-top-width:3px;border-left-width:3px}
-.frame>.c2{top:0;right:0;border-top-width:3px;border-right-width:3px}
-.frame>.c3{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px}
-.frame>.c4{bottom:0;left:0;width:58px;height:58px;border-bottom-width:9px;border-left-width:9px;border-color:var(--y)}
-.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--muted);font-weight:600}
-.title{font-size:clamp(38px,5.6vw,64px);font-weight:800;line-height:1.05;margin:10px 0 14px;letter-spacing:-.01em}
-.title em{font-style:normal;background:linear-gradient(transparent 64%,var(--y) 64%)}
-.lead{font-size:16px;line-height:1.6;color:var(--ink2);max-width:640px}
-.head{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:end}
-.lvlsel h5,.scsel h5{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.04em;margin-bottom:10px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink)}
-.seg button{padding:12px 14px;text-align:left;line-height:1.3}
-.seg button+button{border-left:1.5px solid var(--ink)}
-.seg button b{display:block;font-size:15px}
-.seg button span{font-size:12px;color:var(--muted)}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.seg button.on span{color:#CFCBC2}
-.scsel{margin-top:30px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{position:relative;text-align:left;border:1.5px solid var(--ink);background:#FBFAF7;transition:.15s;display:flex;flex-direction:column}
-.card .pic{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:1.5px solid var(--ink);background:#E9E5DC}
-.card .pic svg{display:block;width:100%;height:100%}
-.card .pic .num{position:absolute;right:10px;top:10px;background:var(--y);font-family:var(--wide);font-weight:900;font-size:13px;padding:4px 8px;letter-spacing:.06em;border:1.5px solid var(--ink)}
-.card .tx{padding:12px 14px 14px}
-.card .tx b{display:block;font-size:16.5px}
-.card .tx span{font-size:12.5px;color:var(--muted)}
-.card .tx em{display:block;font-style:normal;font-size:12.5px;margin-top:6px;color:var(--ink2)}
-.card:hover{transform:translateY(-3px);box-shadow:6px 6px 0 var(--y2)}
-.card.on{box-shadow:6px 6px 0 var(--y);outline:3px solid var(--y);outline-offset:-1px}
-.card.on .tx{background:var(--y2)}
-.go{display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:17px 30px;font-weight:700;font-size:17px;transition:.15s}
-.go:hover{background:var(--y);color:var(--ink)}
-.go i{font-style:normal;font-family:var(--wide);font-weight:900}
-.ghost{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);padding:15px 20px;font-weight:600;font-size:15px}
-.ghost:hover{background:var(--ink);color:var(--bg)}
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
-.btns .note{font-size:13px;color:var(--muted)}
-/* results */
-.res{display:grid;grid-template-columns:1.15fr .85fr;gap:36px}
-.score{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;margin:8px 0 4px}
-.score .big{font-family:var(--wide);font-stretch:110%;font-weight:900;font-size:clamp(70px,11vw,124px);line-height:1}
-.score .big span{color:var(--muted);font-size:.42em}
-.score .pts{font-family:var(--wide);font-weight:800;font-size:22px}
-.score .pts small{display:block;font-family:var(--ka);font-weight:500;font-size:13px;color:var(--muted)}
-.verdict{display:flex;gap:14px;align-items:center;margin:16px 0 6px;background:#FBFAF7;border:1.5px solid var(--ink);padding:12px 16px 12px 12px;box-shadow:6px 6px 0 var(--y)}
-.verdict .av{flex:0 0 62px;height:62px}
-.verdict small{font-size:12px;color:var(--muted);font-weight:600}
-.verdict b{display:block;font-size:17px}
-.verdict span{font-size:14px;color:var(--ink2)}
-.board{border:1.5px solid var(--ink);background:#FBFAF7;padding:16px 18px}
-.board h5{font-size:13px;font-weight:800;display:flex;justify-content:space-between;gap:10px}
-.board h5 span{font-weight:500;color:var(--muted);font-size:12px}
-.board ol{list-style:none;margin-top:10px;counter-reset:r}
-.board li{display:grid;grid-template-columns:26px 1fr auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid #0E0E0E14;font-size:14px;counter-increment:r}
-.board li:before{content:counter(r,decimal-leading-zero);font-family:var(--wide);font-weight:900;font-size:12px;color:var(--muted)}
-.board li b{font-family:var(--wide);font-weight:800}
-.board li small{color:var(--muted);font-size:12px}
-.board li.me{background:var(--y2);margin:0 -8px;padding:7px 8px}
-.board .empty{font-size:13px;color:var(--muted);padding:10px 0}
-.board form{display:flex;gap:8px;margin-top:12px}
-.board input{flex:1;min-width:0;border:1.5px solid var(--ink);padding:10px 12px;background:#fff;font-size:14px}
-.board form button{background:var(--ink);color:var(--bg);padding:0 16px;font-weight:700;font-size:14px}
-.board .glob{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
-.list{margin-top:30px;border-top:1px solid #0E0E0E26;columns:2;column-gap:36px}
-.list h4{font-size:13px;letter-spacing:.04em;color:var(--muted);margin:18px 0 4px;column-span:all}
-.item{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid #0E0E0E1a;break-inside:avoid}
-.item .n{font-family:var(--wide);font-weight:900;font-size:16px;width:36px;height:36px;display:grid;place-items:center;background:var(--y)}
-.item.no .n{background:transparent;border:2px solid var(--red);color:var(--red)}
-.item b{font-size:14.5px}
-.item p{font-size:13px;color:var(--ink2);line-height:1.5;margin-top:3px}
-/* share modal */
-.modal{position:fixed;inset:0;background:#0E0E0Ecc;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
-.modal[hidden]{display:none}
-.modal .in{background:var(--bg);max-width:460px;width:100%;padding:18px;border:1.5px solid var(--ink);max-height:100%;overflow:auto}
-.modal img{width:100%;display:block;border:1px solid #0E0E0E26}
-.modal .btns{margin-top:14px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;font-size:14px;z-index:40;opacity:0;transition:.2s;pointer-events:none}
-.toast.on{opacity:1}
-.foot{margin-top:24px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.foot a{color:inherit}
-.foot b{font-family:var(--wide);font-stretch:125%;color:var(--ink);font-weight:800;letter-spacing:.02em}
-.rot{display:none}
-@media (max-width:980px){.head,.res{grid-template-columns:1fr;gap:22px}.cards{grid-template-columns:1fr 1fr}.list{columns:1}.lvl,.sep{display:none}}
-@media (max-width:720px){
-  .bar{gap:8px;padding:8px 10px}
-  .bar .brand b,.bar .brand small{display:none}
-  .bar .brand svg{width:30px;height:30px}
-  .tnum,.found{font-size:21px}.found span{font-size:14px}
-  .tool{height:34px;padding:0 9px;font-size:12px}.tool .tx{display:none}.tool.sq{width:34px}
-  .frame{padding:26px 16px}
-  .cards{grid-template-columns:1fr}
-  .card{flex-direction:row}.card .pic{width:42%;aspect-ratio:auto;border-bottom:0;border-right:1.5px solid var(--ink)}
-  .bubble .av{flex-basis:46px;height:46px}
-  .bubble h3{font-size:14.5px}.bubble p{font-size:12.5px}
-}
-@media (max-height:520px){
-  .bar{padding:5px 10px;gap:8px}.bar .brand b,.bar .brand small,.lvl,.sep{display:none}.bar .brand svg{width:28px;height:28px}
-  .tnum,.found{font-size:20px}.found span{font-size:14px}.tool{height:32px;padding:0 9px;font-size:12px}.tool .tx{display:none}.tool.sq{width:32px}
-  .bubble{top:6px;padding:8px 30px 8px 8px;gap:10px;width:min(580px,calc(100% - 16px))}
-  .bubble .av{flex-basis:42px;height:42px}.bubble h3{font-size:13.5px}.bubble p{font-size:12px;line-height:1.4}
-}
-@media (max-width:720px) and (orientation:portrait){.rot{display:block;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#0E0E0Ee0;color:#fff;font-size:12px;padding:6px 12px;z-index:3;width:max-content;max-width:92%;text-align:center;transition:opacity .4s;pointer-events:none}}
-.go3d{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--ink);padding:0 18px;min-height:56px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}.go3d b{font-family:"Archivo",sans-serif;font-weight:900;background:#EBA800;padding:2px 7px}.go3d:hover{background:var(--ink);color:#EEECE6}
-</style>
+<link rel="stylesheet" href="3d/game.css?v=1">
+<script type="importmap">{"imports":{"three":"./3d/lib/three.module.min.js"}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="sc" viewBox="0 0 340 340">
-    <path d="M0 0h120v20H20v100H0z" fill="currentColor"/>
-    <path d="M340 0H220v20h100v100h20z" fill="currentColor"/>
-    <path d="M340 340H220v-20h100V220h20z" fill="currentColor"/>
-    <path d="M0 164h32v144h144v32H0z" fill="#EBA800"/>
-    <text x="172" y="222" text-anchor="middle" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="150" fill="currentColor" letter-spacing="-4">SC</text>
-  </symbol>
-  <symbol id="ic-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l6 6M7 10h6M10 7v6" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="sc" viewBox="0 0 340 340"><path d="M0 0h120v20H20v100H0z" fill="currentColor"/><path d="M340 0H220v20h100v100h20z" fill="currentColor"/><path d="M340 340H220v-20h100V220h20z" fill="currentColor"/><path d="M0 164h32v144h144v32H0z" fill="#EBA800"/><text x="172" y="222" text-anchor="middle" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="150" fill="currentColor" letter-spacing="-4">SC</text></symbol>
   <symbol id="ic-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="ic-cam" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2M18 2v4h-4M6 22v-4h4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="ic-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
 </svg>
-
 <div id="app">
   <div class="bar">
-    <a class="brand" href="/" aria-label="Safe Corner"><svg><use href="#sc"/></svg><div><b>SAFE CORNER</b><small>იპოვე დარღვევა</small></div></a>
-    <div class="sep"></div>
-    <div class="lvl"><span id="barN">ობიექტი 01</span><b id="barT">სამშენებლო მოედანი</b></div>
-    <div class="timer"><div class="tbar" id="tbar"><i id="tfill"></i></div><div class="tnum" id="tnum">0</div></div>
+    <a class="brand" href="/"><svg><use href="#sc"/></svg><div><b>SAFE CORNER</b><small id="barTitle">იპოვე დარღვევა</small></div></a>
+    <div class="timer"><div class="tbar" id="tbar"><i id="tfill"></i></div><div class="tnum" id="tnum">90</div></div>
     <div class="found" id="found">0<span>/0</span></div>
-    <button class="tool" id="zoomBtn" title="გადიდება"><svg class="i"><use href="#ic-zoom"/></svg><span class="tx">გადიდება</span></button>
-    <button class="tool" id="hintBtn" title="მინიშნება"><svg class="i"><use href="#ic-hint"/></svg><span class="tx">მინიშნება</span>&nbsp;<span id="hintN">1</span></button>
-    <button class="tool sq" id="sndBtn" title="ხმა"><svg class="i"><use href="#ic-snd" id="sndIc"/></svg></button>
-    <button class="tool sq" id="menuBtn" title="მენიუ"><svg class="i"><use href="#ic-menu"/></svg></button>
+    <button class="tool" id="camBtn" title="საწყისი ხედი"><svg class="i"><use href="#ic-cam"/></svg><span class="tx">ხედი</span></button>
+    <button class="tool" id="hintBtn"><svg class="i"><use href="#ic-hint"/></svg><span class="tx">მინიშნება</span><span id="hintN">2</span></button>
+    <button class="tool sq" id="sndBtn" title="ხმა"><svg class="i"><use href="#ic-snd"/></svg></button>
+    <button class="tool sq" id="quitBtn" title="მენიუ"><svg class="i"><use href="#ic-x"/></svg></button>
   </div>
   <div class="stage" id="stage">
-    <svg id="scene" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="rot" id="rot">↔ სცენა გვერდზე გადაწიე ან ტელეფონი დააწვინე</div>
-    <div class="bubble" id="bubble"><button class="x" id="bx" aria-label="დახურვა">×</button><div class="av" id="bav"></div><div><div class="who"><i id="bn"></i><span id="bwho"></span></div><h3 id="bh"></h3><p id="bp"></p></div></div>
+    <div class="loading" id="loading"><div><svg><use href="#sc"/></svg><span>ობიექტი იტვირთება…</span></div></div>
+    <canvas id="c"></canvas>
+    <div class="help" id="help">მოატრიალე თითით ან მაუსით · გაადიდე ორი თითით ან ბორბლით · დარღვევას დააჭირე</div>
+    <div class="bubble" id="bubble"><button class="x" id="bx">×</button><div class="av" id="bav"></div><div><div class="who"><i id="bn"></i><span id="bwho"></span></div><h3 id="bh"></h3><p id="bp"></p></div></div>
   </div>
 </div>
 
-<!-- START -->
-<div class="ov" id="start">
-  <div class="wrap">
-    <div class="top"><a class="brand" href="/"><svg><use href="#sc"/></svg><b>SAFE CORNER</b></a><div class="r"><a class="home" href="/">safecorner.ge</a></div></div>
-    <div class="frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
-      <div class="head">
-        <div>
-          <div class="eyebrow">Safe Corner · თამაში</div>
-          <h1 class="title">იპოვე <em>დარღვევა</em></h1>
-          <p class="lead">აირჩიე ობიექტი და იპოვე ყველა დამალული დარღვევა, სანამ დრო ამოიწურება. ყოველ თამაშზე დარღვევები სხვადასხვაა, ამიტომ დაზეპირება არ გამოგივა. ზოგი თვალში საცემია, ზოგს კარგად დაკვირვება სჭირდება.</p>
-        </div>
-        <div class="lvlsel">
-          <h5>სირთულე</h5>
-          <div class="seg" id="lvlSeg">
-            <button data-l="dam"><b>დამწყები</b><span>90 წამი · 2 მინიშნება</span></button>
-            <button data-l="spec"><b>სპეციალისტი</b><span>70 წამი · მეტი დარღვევა</span></button>
-          </div>
+<div class="ov" id="start"><div class="wrap">
+  <div class="top"><a class="brand" href="/"><svg><use href="#sc"/></svg><div><b>SAFE CORNER</b></div></a><a class="site" href="/">safecorner.ge</a></div>
+  <div class="frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">Safe Corner · თამაში · 3D</div>
+        <h1 class="title">იპოვე <em>დარღვევა</em></h1>
+        <p class="lead">შემოუარე ობიექტს ყველა მხრიდან, გაადიდე და იპოვე დამალული დარღვევები, სანამ დრო ამოიწურება. თვალში საცემი შეცდომები აქ არ არის: სპეციალისტის თვალი დაგჭირდება.</p>
+      </div>
+      <div class="lvlsel">
+        <h5>სირთულე</h5>
+        <div class="seg" id="lvlSeg">
+          <button data-l="dam"><b>დამწყები</b><span>150 წამი · 2 მინიშნება</span></button>
+          <button data-l="spec"><b>სპეციალისტი</b><span>120 წამი · მეტი დარღვევა</span></button>
         </div>
       </div>
-      <div class="scsel">
-        <h5>ობიექტი</h5>
-        <div class="cards" id="cards"></div>
-      </div>
-      <div class="btns"><button class="go" id="goBtn">დაწყება <i>→</i></button><a class="go3d" href="3d/"><b>3D</b> სამშენებლო ობიექტი · ბეტა</a><span class="note" id="goNote"></span></div>
     </div>
-    <div class="foot"><span><b>SAFE CORNER</b> · შრომის უსაფრთხოების პირველი ქართული YouTube პროექტი</span><span>უსაფრთხოება კადრში.</span></div>
+    <div class="scsel"><h5>ობიექტი</h5><div class="cards" id="cards"></div></div>
+    <div class="btns"><button class="go" id="goBtn">დაწყება <i>→</i></button><a class="ghost" href="2d/">2D ვერსია</a></div>
   </div>
-</div>
+  <div class="foot"><span>მეტი შრომის უსაფრთხოებაზე: <a href="https://www.youtube.com/@SafeCorner2024" target="_blank" rel="noopener">YouTube</a> · <a href="/">safecorner.ge</a></span><span>უსაფრთხოება კადრში.</span></div>
+</div></div>
 
-<!-- END -->
-<div class="ov" id="end" hidden>
-  <div class="wrap">
-    <div class="top"><a class="brand" href="/"><svg><use href="#sc"/></svg><b>SAFE CORNER</b></a><div class="r"><a class="home" href="/">safecorner.ge</a></div></div>
-    <div class="frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
-      <div class="res">
-        <div>
-          <div class="eyebrow" id="endEyebrow">შედეგი</div>
-          <div class="score"><div class="big" id="endFound">0<span>/0</span></div><div class="pts" id="endPts">0 ქულა</div></div>
-          <div class="verdict"><div class="av" id="vav"></div><div><small id="vwho"></small><b id="vb"></b><span id="vs"></span></div></div>
-          <div class="btns">
-            <button class="go" id="againBtn">თავიდან <i>↻</i></button>
-            <button class="ghost" id="shareBtn">გასაზიარებელი ბარათი</button>
-            <button class="ghost" id="menuBtn2">სხვა ობიექტი</button>
-            <button class="ghost" id="viewBtn">ობიექტის ნახვა</button>
-          </div>
-        </div>
-        <div class="board" id="board"></div>
+<div class="ov" id="end" hidden><div class="wrap">
+  <div class="frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+    <div class="endtop">
+      <div>
+        <div class="eyebrow" id="endEb"></div>
+        <div class="score" id="endN"></div>
+        <div class="pts" id="endPts"></div>
       </div>
-      <div class="list" id="list"></div>
+      <div class="verdict"><div class="av" id="vav"></div><p id="vtx"></p></div>
     </div>
-    <div class="foot"><span>მეტი შრომის უსაფრთხოებაზე: <a href="https://www.youtube.com/@SafeCorner2024" target="_blank" rel="noopener">YouTube</a> · <a href="/">safecorner.ge</a></span><span>უსაფრთხოება კადრში.</span></div>
+    <div class="btns"><button class="go" id="againBtn">თავიდან <i>↻</i></button><button class="ghost" id="shareBtn">გაზიარება</button><button class="ghost" id="viewBtn">ობიექტის ნახვა</button><button class="ghost" id="menuBtn">სხვა ობიექტი</button></div>
+    <div class="list" id="list"></div>
   </div>
-</div>
+</div></div>
+<button class="backres" id="backRes" hidden>შედეგზე დაბრუნება</button>
 
-<div class="modal" id="modal" hidden><div class="in"><img id="cardImg" alt="შედეგის ბარათი"><div class="btns"><button class="go" id="dlBtn">ჩამოტვირთვა</button><button class="ghost" id="shBtn">გაზიარება</button><button class="ghost" id="mClose">დახურვა</button></div></div></div>
-<div class="toast" id="toast"></div>
+<div class="ov modal" id="share" hidden><div class="sharebox"><canvas id="card" width="1080" height="1350"></canvas><div class="btns"><button class="go" id="shDo">გაზიარება</button><button class="ghost" id="shDl">ჩამოტვირთვა</button><button class="ghost" id="shX">დახურვა</button></div></div></div>
 
-<script>const SCENES=[];</script>
 <script src="js/art.js?v=4"></script>
-<script src="js/s1-mshenebloba.js?v=4"></script>
-<script src="js/s2-sawyobi.js?v=4"></script>
-<script src="js/s3-samzareulo.js?v=4"></script>
-<script>
-/* ============ ENGINE ============ */
-const LEVELS = {
-  dam:{name:'დამწყები', time:90, hints:2, pen:3, pick:10},
-  spec:{name:'სპეციალისტი', time:70, hints:0, pen:5, pick:14}
-};
-const $ = id=>document.getElementById(id);
-const svg = $('scene');
-const store = { get(k,d){ try{ const v=localStorage.getItem('sc-game-'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem('sc-game-'+k,JSON.stringify(v));}catch(e){} } };
-let sel = {scene: store.get('scene', SCENES[0].id), level: store.get('level','dam')};
-if(!SCENES.find(s=>s.id===sel.scene)) sel.scene = SCENES[0].id;
-let st, bt, viewing=false;
-const scene = ()=>SCENES.find(s=>s.id===sel.scene);
-const L = ()=>LEVELS[sel.level];
-
-/* ---- sound (WebAudio, no files) ---- */
-let actx=null, muted=store.get('muted',false);
-function tone(freq,dur,type,vol,when){ if(muted) return; try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const t=actx.currentTime+(when||0); const o=actx.createOscillator(), g=actx.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(freq,t); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||.18,t+.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.05);}catch(e){} }
-const SND = {
-  hit(){ tone(880,.16,'triangle',.2); tone(1320,.22,'triangle',.16,.08); },
-  miss(){ tone(180,.22,'sawtooth',.12); },
-  tick(){ tone(1000,.05,'square',.05); },
-  win(){ [523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.18,i*.11)); },
-  over(){ [392,330,262].forEach((f,i)=>tone(f,.35,'triangle',.16,i*.14)); }
-};
-function updSnd(){ $('sndIc').setAttribute('href', muted?'#ic-mute':'#ic-snd'); }
-$('sndBtn').onclick = ()=>{ muted=!muted; store.set('muted',muted); updSnd(); };
-updSnd();
-
-/* ---- start screen ---- */
-function bestOf(id,lv){ const b=store.get('best-'+id+'-'+lv,null); return b; }
-function renderMenu(){
-  document.querySelectorAll('#lvlSeg button').forEach(b=>b.classList.toggle('on', b.dataset.l===sel.level));
-  $('cards').innerHTML = SCENES.map(sc=>{
-    const b = bestOf(sc.id, sel.level), pool = sc.items.length, k = Math.min(LEVELS[sel.level].pick, pool);
-    return `<button class="card ${sc.id===sel.scene?'on':''}" data-s="${sc.id}"><div class="pic"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" data-prev="${sc.id}"></svg><div class="num">${sc.n}</div></div><div class="tx"><b>${sc.title}</b><span>${sc.place} · ${pool} დარღვევიდან თამაშში ${k}</span><em>${b?`საუკეთესო: ${b.found}/${b.total} · ${b.pts} ქულა`:'ჯერ არ გითამაშია'}</em></div></button>`;
-  }).join('');
-  document.querySelectorAll('[data-prev]').forEach(el=>{ const sc=SCENES.find(s=>s.id===el.dataset.prev); el.innerHTML = sc.build(()=>false).replace(/ id="/g,' data-id="').replace(/url\(#/g,'url(#'); });
-  // previews reuse ids from the live scene defs -> rebuild live defs so url(#…) resolves
-  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{ sel.scene=c.dataset.s; store.set('scene',sel.scene); renderMenu(); });
-  $('goNote').textContent = `${L().name} · ${L().time} წამი · არასწორ დაჭერაზე −${L().pen} წმ`;
-  ensureDefs();
-}
-// all scenes' <defs> live once in a hidden svg, so previews and scene share gradients/patterns
-function ensureDefs(){
-  if($('allDefs')) return;
-  const d = document.createElementNS('http://www.w3.org/2000/svg','svg'); d.id='allDefs'; d.setAttribute('width',0); d.setAttribute('height',0); d.style.position='absolute';
-  d.innerHTML = SCENES.map(sc=>{ const m = sc.build(()=>false).match(/<defs>[\s\S]*?<\/defs>/); return m?m[0]:''; }).join('');
-  document.body.prepend(d);
-}
-document.querySelectorAll('#lvlSeg button').forEach(b=>b.onclick=()=>{ sel.level=b.dataset.l; store.set('level',sel.level); renderMenu(); });
-
-/* ---- game ---- */
-function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function reset(){
-  const sc = scene(), lv = L();
-  const k = Math.min(lv.pick, sc.items.length);
-  const act = shuffle(sc.items.map(i=>i.id)).slice(0,k);
-  st = {sc, lv, act:new Set(act), items: sc.items.filter(i=>act.includes(i.id)), left:lv.time, found:new Set(), order:[], hints:lv.hints, wrong:0, running:false, last:0, speaker:0, lastSec:999};
-  svg.innerHTML = sc.build(id=>st.act.has(id)).replace(/<defs>[\s\S]*?<\/defs>/,'') + '<g id="marks"></g>';
-  $('stage').style.background = sc.bg || '#E9E5DC';
-  $('barN').textContent = 'ობიექტი '+sc.n; $('barT').textContent = sc.title;
-  $('found').innerHTML = '0<span>/'+st.items.length+'</span>';
-  $('hintN').textContent = st.hints; $('hintBtn').disabled = st.hints<=0;
-  $('stage').classList.remove('zoom'); $('zoomBtn').classList.remove('on');
-  updTimer();
-}
-function updTimer(){
-  const l = Math.max(0, st.left), c=Math.ceil(l);
-  $('tnum').textContent = c;
-  $('tfill').style.width = (l/st.lv.time*100)+'%';
-  $('tbar').classList.toggle('low', l<=10);
-  if(st.running && c<=10 && c<st.lastSec){ st.lastSec=c; SND.tick(); }
-}
-function loop(ts){
-  if(!st.running) return;
-  if(st.last) st.left -= Math.min(ts-st.last,250)/1000;
-  st.last = ts; updTimer();
-  if(st.left<=0) return end(false);
-  requestAnimationFrame(loop);
-}
-function start(){
-  ensureDefs(); reset();
-  $('start').hidden = true; $('end').hidden = true; viewing=false;
-  st.running = true; st.last = 0; requestAnimationFrame(loop);
-  const r = $('rot'); r.style.opacity = 1; setTimeout(()=>r.style.opacity=0, 4500);
-  $('stage').scrollTo(0,0);
-}
-function pt(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
-function mark(html){ $('marks').insertAdjacentHTML('beforeend', html); }
-function vf(h, label, cls){
-  const r = Math.max(36,Math.min(h.r,74)), x0=h.x-r, y0=h.y-r, x1=h.x+r, y1=h.y+r, Lr=Math.round(r*.45);
-  const thin = `M${x0} ${y0+Lr}V${y0}H${x0+Lr} M${x1-Lr} ${y0}H${x1}V${y0+Lr} M${x1} ${y1-Lr}V${y1}H${x1-Lr}`;
-  const thick = `M${x0} ${y1-Lr*1.3}V${y1}H${x0+Lr*1.3}`;
-  let g = `<g class="mk ${cls||''}"><path class="o" d="${thin}"/><path class="os" d="${thick}"/><path class="c" d="${thin}"/><path class="cs" d="${thick}"/>`;
-  if(label) g += `<rect x="${x1-15}" y="${y0-15}" width="30" height="30" fill="#EBA800" stroke="#0E0E0E" stroke-width="3"/><text x="${x1}" y="${y0+8}" text-anchor="middle">${label}</text>`;
-  return g + '</g>';
-}
-svg.addEventListener('click', e=>{
-  if(!st || !st.running) return;
-  const p = pt(e);
-  let best=null, bd=1e9;
-  st.items.forEach(h=>{ if(st.found.has(h.id)) return; const d=Math.hypot(p.x-h.x,p.y-h.y); if(d<h.r && d<bd){bd=d;best=h;} });
-  if(best) return hit(best);
-  if(st.items.some(h=>st.found.has(h.id) && Math.hypot(p.x-h.x,p.y-h.y)<h.r)) return;
-  st.wrong++; st.left -= st.lv.pen; updTimer(); SND.miss();
-  mark(`<g><path class="xmark" d="M${p.x-14} ${p.y-14} l28 28 M${p.x+14} ${p.y-14} l-28 28"/><text class="pen" x="${p.x+20}" y="${p.y-12}">−${st.lv.pen}</text></g>`);
-  if(navigator.vibrate) navigator.vibrate(60);
-});
-const pad = n=>String(n).padStart(2,'0');
-function hit(h){
-  st.found.add(h.id); st.order.push(h.id);
-  mark(vf(h, st.order.length));
-  SND.hit();
-  $('found').innerHTML = st.found.size+'<span>/'+st.items.length+'</span>';
-  say(st.speaker++%2?'l':'n', st.order.length, h.t, `${h.w} <b>სწორად:</b> ${h.f}`, 4300);
-  if(st.found.size===st.items.length) setTimeout(()=>end(true), 900);
-}
-function say(who, num, h, p, ms){
-  $('bav').innerHTML = host(who,true); $('bwho').textContent = HOSTS[who]; $('bn').textContent = pad(num);
-  $('bh').textContent = h; $('bp').innerHTML = p;
-  $('bubble').classList.add('on'); clearTimeout(bt);
-  if(ms) bt = setTimeout(()=>$('bubble').classList.remove('on'), ms);
-}
-$('bx').onclick = ()=>$('bubble').classList.remove('on');
-function centerOn(x,y){ const stg=$('stage'), r=svg.getBoundingClientRect(), sc=r.width/1600; stg.scrollTo({left: x*sc - stg.clientWidth/2, top: y*sc - stg.clientHeight/2, behavior:'smooth'}); }
-$('hintBtn').onclick = ()=>{
-  if(!st.running || st.hints<=0) return;
-  const left = st.items.filter(h=>!st.found.has(h.id)); if(!left.length) return;
-  const h = left[Math.floor(Math.random()*left.length)];
-  st.hints--; $('hintN').textContent = st.hints; if(!st.hints) $('hintBtn').disabled = true;
-  mark(`<circle class="hintc" cx="${h.x}" cy="${h.y}" r="${h.r+60}"/>`); centerOn(h.x,h.y);
-};
-$('zoomBtn').onclick = ()=>{
-  const stg=$('stage'), r=svg.getBoundingClientRect(), sr=stg.getBoundingClientRect();
-  const cx = ((sr.left + stg.clientWidth/2) - r.left) / r.width * 1600;
-  stg.classList.toggle('zoom'); $('zoomBtn').classList.toggle('on');
-  requestAnimationFrame(()=>centerOn(isFinite(cx)?cx:800, 600));
-};
-$('menuBtn').onclick = ()=>{ if(st) st.running=false; $('bubble').classList.remove('on'); renderMenu(); $('end').hidden=true; $('start').hidden=false; };
-function end(all){
-  st.running = false; updTimer();
-  $('bubble').classList.remove('on');
-  const n = st.found.size, total = st.items.length, secs = Math.max(0,Math.ceil(st.left));
-  st.secs = secs; st.all = all;
-  st.pts = Math.max(0, n*100 + (all? secs*10 : 0) - st.wrong*15 + (n? st.hints*50 : 0) + (sel.level==='spec'? n*20 : 0));
-  st.items.forEach(h=>{ if(!st.found.has(h.id)) mark(vf(h,'!','miss')); });
-  all ? SND.win() : SND.over();
-  const key='best-'+st.sc.id+'-'+sel.level, b=store.get(key,null);
-  st.isBest = !b || st.pts > b.pts;
-  if(st.isBest) store.set(key,{found:n,total,pts:st.pts});
-  setTimeout(()=>showEnd(), all?200:700);
-}
-function verdict(){
-  const n=st.found.size, t=st.items.length, q=n/t;
-  if(n===t) return ['n','უსაფრთხოების ნამდვილი სპეციალისტი!','ობიექტზე ვერაფერი გამოგეპარა. ასეთ თვალს ყველა ობიექტი ისურვებდა.'];
-  if(q>=.7) return ['l','კარგი თვალი გაქვს!','ცოტაღა დაგაკლდა. ქვემოთ ნახე, რა გამოგრჩა.'];
-  if(q>=.4) return ['n','კარგი დასაწყისია','ობიექტზე ბევრი საფრთხე შეუმჩნეველი დარჩა. სცადე თავიდან.'];
-  return ['l','ობიექტზე ჯერ ადრეა','არა უშავს, ამისთვის ვართ. გადახედე ახსნებს და კიდევ სცადე.'];
-}
-function showEnd(){
-  const n=st.found.size, t=st.items.length;
-  $('endEyebrow').textContent = (st.all ? `ყველა იპოვე · ${st.secs} წამი დაგრჩა` : 'დრო ამოიწურა') + ` · ${st.sc.title} · ${st.lv.name}`;
-  $('endFound').innerHTML = n+'<span>/'+t+'</span>';
-  $('endPts').innerHTML = st.pts+' ქულა<small>'+(st.isBest?'შენი ახალი რეკორდია · ':'')+(st.wrong? st.wrong+' არასწორი დაჭერა':'არასწორი დაჭერა არ ყოფილა')+'</small>';
-  const v = verdict();
-  $('vav').innerHTML = host(v[0],true); $('vwho').textContent = HOSTS[v[0]]; $('vb').textContent = v[1]; $('vs').textContent = v[2];
-  const it = (h,ok,k)=>`<div class="item ${ok?'':'no'}"><div class="n">${ok?pad(k):'!'}</div><div><b>${h.t}</b><p>${h.w} <b>სწორად:</b> ${h.f}</p></div></div>`;
-  const missed = st.items.filter(h=>!st.found.has(h.id));
-  const foundL = st.order.map(id=>st.items.find(h=>h.id===id));
-  let html = '';
-  if(missed.length) html += `<h4>გამოგრჩა · ${missed.length}</h4>` + missed.map(h=>it(h,false)).join('');
-  if(foundL.length) html += `<h4>იპოვე · ${foundL.length}</h4>` + foundL.map((h,k)=>it(h,true,k+1)).join('');
-  $('list').innerHTML = html;
-  st.saved = false; renderBoard();
-  $('end').hidden = false; $('end').scrollTop = 0;
-}
-/* ---- local leaderboard ---- */
-function boardKey(){ return 'top-'+st.sc.id+'-'+sel.level; }
-function renderBoard(meIdx){
-  const top = store.get(boardKey(),[]);
-  let h = `<h5>საუკეთესო შედეგები <span>${st.sc.title} · ${st.lv.name}</span></h5>`;
-  h += top.length ? `<ol>${top.map((r,i)=>`<li class="${i===meIdx?'me':''}"><span>${esc(r.name)}</span><small>${r.found}/${r.total}</small><b>${r.pts}</b></li>`).join('')}</ol>` : `<div class="empty">ჯერ ცარიელია. პირველი შენ იყავი!</div>`;
-  if(!st.saved) h += `<form id="nameF"><input id="nameI" maxlength="24" placeholder="შენი სახელი" value="${esc(store.get('name',''))}"><button>შენახვა</button></form>`;
-  h += `<p class="glob">შედეგები ინახება ამ მოწყობილობაზე. გაუზიარე ბარათი Safe Corner-ის ჯგუფში და შეეჯიბრე კოლეგებს.</p>`;
-  $('board').innerHTML = h;
-  const f=$('nameF'); if(f) f.onsubmit = e=>{ e.preventDefault(); const name=$('nameI').value.trim()||'სტუმარი'; store.set('name',name);
-    const top=store.get(boardKey(),[]); const rec={name,found:st.found.size,total:st.items.length,pts:st.pts,d:Date.now()};
-    top.push(rec); top.sort((a,b)=>b.pts-a.pts); const kept=top.slice(0,7); store.set(boardKey(),kept); st.saved=true; renderBoard(kept.indexOf(rec)); };
-}
-function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-/* ---- share card (canvas, 1080x1350) ---- */
-async function makeCard(){
-  try{ await Promise.all([document.fonts.load('900 120px Archivo'),document.fonts.load('800 60px "Noto Sans Georgian"'),document.fonts.load('500 30px "Noto Sans Georgian"')]); }catch(e){}
-  const W=1080,H=1350,c=document.createElement('canvas'); c.width=W;c.height=H; const x=c.getContext('2d');
-  x.fillStyle='#EEECE6'; x.fillRect(0,0,W,H);
-  const g=x.createLinearGradient(0,H*.78,0,H); g.addColorStop(0,'rgba(235,168,0,0)'); g.addColorStop(1,'rgba(235,168,0,.55)'); x.fillStyle=g; x.fillRect(0,H*.7,W,H*.3);
-  // logo
-  const lg=(X,Y,S)=>{ const k=S/340; x.fillStyle='#0E0E0E'; x.fillRect(X,Y,120*k,20*k); x.fillRect(X,Y,20*k,120*k); x.fillRect(X+220*k,Y,120*k,20*k); x.fillRect(X+320*k,Y,20*k,120*k); x.fillRect(X+220*k,Y+320*k,120*k,20*k); x.fillRect(X+320*k,Y+220*k,20*k,120*k); x.fillStyle='#EBA800'; x.fillRect(X,Y+164*k,32*k,176*k); x.fillRect(X,Y+308*k,176*k,32*k); x.fillStyle='#0E0E0E'; x.font=`900 ${150*k}px Archivo`; x.textAlign='center'; x.fillText('SC',X+172*k,Y+222*k); x.textAlign='left'; };
-  lg(80,80,90); x.fillStyle='#0E0E0E'; x.font='800 34px Archivo'; x.fillText('SAFE CORNER',196,140);
-  // frame corners
-  x.strokeStyle='#0E0E0E'; x.lineWidth=5; x.beginPath(); x.moveTo(60,300);x.lineTo(60,240);x.lineTo(120,240); x.moveTo(960,240);x.lineTo(1020,240);x.lineTo(1020,300); x.moveTo(1020,1040);x.lineTo(1020,1100);x.lineTo(960,1100); x.stroke();
-  x.strokeStyle='#EBA800'; x.lineWidth=16; x.beginPath(); x.moveTo(68,1000); x.lineTo(68,1092); x.lineTo(160,1092); x.stroke();
-  x.fillStyle='#6B6A66'; x.font='600 30px "Noto Sans Georgian"'; x.fillText('იპოვე დარღვევა · '+st.sc.title,110,330);
-  x.fillStyle='#0E0E0E'; x.font='900 300px Archivo'; const nTxt=String(st.found.size); x.fillText(nTxt,100,640);
-  const nw=x.measureText(nTxt).width; x.fillStyle='#6B6A66'; x.font='900 120px Archivo'; x.fillText('/'+st.items.length,110+nw,640);
-  x.fillStyle='#0E0E0E'; x.font='800 44px Archivo'; x.fillText(st.pts+' ქულა'.replace('ქულა',''),110,730); const pw=x.measureText(st.pts+' ').width; x.font='800 40px "Noto Sans Georgian"'; x.fillText('ქულა · '+st.lv.name,110+pw,730);
-  const v=verdict(); x.fillStyle='#0E0E0E'; x.font='800 46px "Noto Sans Georgian"'; wrap(x,v[1],110,840,840,58);
-  x.fillStyle='#3A3A38'; x.font='500 30px "Noto Sans Georgian"'; x.fillText('შენ რამდენს იპოვი?',110,960);
-  x.fillStyle='#0E0E0E'; x.font='800 34px Archivo'; x.textAlign='right'; x.fillText('SAFECORNER.GE/TAMASHI',1000,1250); x.textAlign='left';
-  x.font='600 26px "Noto Sans Georgian"'; x.fillStyle='#3A3A38'; x.fillText('უსაფრთხოება კადრში.',80,1250);
-  return c;
-}
-function wrap(x,t,X,Y,maxW,lh){ const w=t.split(' '); let line=''; for(const s of w){ const tt=line?line+' '+s:s; if(x.measureText(tt).width>maxW && line){ x.fillText(line,X,Y); Y+=lh; line=s; } else line=tt; } x.fillText(line,X,Y); }
-let cardBlob=null;
-$('shareBtn').onclick = async ()=>{
-  const c = await makeCard(); $('cardImg').src = c.toDataURL('image/png');
-  c.toBlob(b=>cardBlob=b,'image/png'); $('modal').hidden=false;
-};
-$('mClose').onclick = ()=>$('modal').hidden=true;
-$('dlBtn').onclick = ()=>{ const a=document.createElement('a'); a.href=$('cardImg').src; a.download='safe-corner-ipove-darghveva.png'; a.click(); };
-$('shBtn').onclick = async ()=>{
-  const url = location.origin + location.pathname;
-  const text = `„იპოვე დარღვევა“ · ${st.sc.title}: ${st.items.length}-დან ${st.found.size} დარღვევა ვიპოვე (${st.pts} ქულა). შენ რამდენს იპოვი?`;
-  try{
-    if(cardBlob && navigator.canShare && navigator.canShare({files:[new File([cardBlob],'card.png',{type:'image/png'})]})) await navigator.share({files:[new File([cardBlob],'safe-corner.png',{type:'image/png'})], text:text+' '+url});
-    else if(navigator.share) await navigator.share({title:'იპოვე დარღვევა · Safe Corner', text, url});
-    else { await navigator.clipboard.writeText(text+' '+url); toast('ტექსტი დაკოპირდა, სურათი ჩამოტვირთე და ერთად დადე'); }
-  }catch(e){}
-};
-function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2600); }
-$('viewBtn').onclick = ()=>{ $('end').hidden = true; viewing = true; toast('სცენაზე დააჭირე, რომ შედეგს დაუბრუნდე'); };
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && viewing){ $('end').hidden=false; viewing=false; } });
-$('stage').addEventListener('click', ()=>{ if(viewing && !st.running){ $('end').hidden=false; viewing=false; } });
-$('goBtn').onclick = start;
-$('againBtn').onclick = start;
-$('menuBtn2').onclick = ()=>{ renderMenu(); $('end').hidden=true; $('start').hidden=false; };
-renderMenu();
-</script>
+<script type="module" src="3d/game.js?v=1"></script>
 </body>
 </html>
