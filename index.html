@@ -43,10 +43,12 @@ header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 9
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand svg{width:38px;height:38px}
-.brand b{font-family:var(--wide);font-weight:800;font-stretch:125%;font-size:17px;letter-spacing:.01em}
-.links{display:flex;gap:28px;align-items:center;font-size:15px}
+.brand b{font-family:var(--wide);font-weight:800;font-stretch:125%;font-size:17px;letter-spacing:.01em;white-space:nowrap}
+.links{display:flex;gap:18px;align-items:center;font-size:14px;white-space:nowrap}
 .links a{text-decoration:none;color:var(--ink2)}
 .links a:hover{color:var(--ink)}
+.links a.navgame{color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.links a.navgame i{font-style:normal;font-family:"Archivo",sans-serif;font-weight:900;font-size:11px;background:#EBA800;padding:2px 5px;letter-spacing:.04em}
 .lang{display:flex;border:1.5px solid var(--ink);font-family:var(--wide);font-weight:700;font-size:13px}
 .lang button{background:none;border:0;padding:6px 10px;cursor:pointer;color:var(--ink);font:inherit}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -365,6 +367,8 @@ a.ep{text-decoration:none;color:inherit}
   .form{grid-template-columns:1fr}
   .ep .watch{grid-column:2;justify-self:start}
   .links a{display:none}
+  .links a.navgame{display:inline-flex;font-size:13.5px}
+  .links a.navgame .lg{display:none}
   .hero{padding:56px 0 64px}
   .hero-grid,.sec-head{grid-template-columns:1fr;gap:32px}
   .hero-mark{max-width:170px;justify-self:start;order:-1}
@@ -473,6 +477,7 @@ a.ep{text-decoration:none;color:inherit}
 /* დამალულია დროებით (Nikoloz 2026-11-17): Safety.ge-ის პარტნიორის ბლოკი. დასაბრუნებლად ეს ხაზი წაშალე. */
 #partner{display:none!important}
 .sgx{display:none!important} /* Safety.ge ეპიზოდების სათაურებში (ep1, ep3) */
+@media (max-width:420px){.links{gap:14px}.nav .brand b{display:none}}
 </style>
 </head>
 <body>
@@ -500,6 +505,7 @@ a.ep{text-decoration:none;color:inherit}
       <a href="#about"><span class="ka">პროექტი</span><span class="en">About</span></a>
       <a href="#season"><span class="ka">ახალი სეზონი</span><span class="en">New season</span></a>
       <a href="#fieldv"><span class="ka">ვიდეოები</span><span class="en">Videos</span></a>
+      <a class="navgame" href="/tamashi/"><span class="ka"><span class="lg">სიმულაციური </span>თამაშები</span><span class="en"><span class="lg">Simulation </span>games</span><i>3D</i></a>
       <a href="#team"><span class="ka">გუნდი</span><span class="en">Team</span></a>
       <a href="#articles"><span class="ka">სტატიები</span><span class="en">Articles</span></a>
       <a href="#resources"><span class="ka">რესურსები</span><span class="en">Resources</span></a>
@@ -770,6 +776,7 @@ a.ep{text-decoration:none;color:inherit}
         <a href="#about"><span class="ka">პროექტი</span><span class="en">About</span></a>
         <a href="#season"><span class="ka">სეზონი</span><span class="en">Season</span></a>
         <a href="#fieldv"><span class="ka">ვიდეოები</span><span class="en">Videos</span></a>
+        <a href="/tamashi/"><span class="ka">სიმულაციური თამაშები</span><span class="en">Simulation games</span></a>
         <a href="#team"><span class="ka">გუნდი</span><span class="en">Team</span></a>
         <a href="#articles"><span class="ka">სტატიები</span><span class="en">Articles</span></a>
       <a href="#resources"><span class="ka">რესურსები</span><span class="en">Resources</span></a>

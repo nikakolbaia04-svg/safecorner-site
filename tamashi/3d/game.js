@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from './lib/OrbitControls.js';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
 import * as K from './kit.js';
-import S1 from './s1-mshenebloba.js?v=1';
-import S2 from './s2-sawyobi.js?v=1';
-import S3 from './s3-samzareulo.js?v=1';
+import S1 from './s1-mshenebloba.js?v=2';
+import S2 from './s2-sawyobi.js?v=2';
+import S3 from './s3-samzareulo.js?v=2';
 
 const SCENES = [S1, S2, S3];
 const LEVELS = { dam: { time: 150, hints: 2, pen: 3, pick: 8, name: 'დამწყები' }, spec: { time: 120, hints: 0, pen: 5, pick: 11, name: 'სპეციალისტი' } };
@@ -63,7 +63,7 @@ let st = null, lvl = store.get('level', 'dam'), scIdx = Math.min(SCENES.length -
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
 function buildHazards(activeIds) {
   hzGroup.clear(); markGroup.clear(); SC.anim = [];
-  SC.items.forEach(h => { const g = new THREE.Group(); hzGroup.add(g); h.build(K, g, activeIds.has(h.id), SC); });
+  SC.items.forEach(h => { const g = new THREE.Group(); g.userData.hz = h.id; hzGroup.add(g); h.build(K, g, activeIds.has(h.id), SC); });
 }
 function reset() {
   const L = LEVELS[lvl];
@@ -81,9 +81,10 @@ async function start() {
   $('help').style.opacity = 1; setTimeout(() => $('help').style.opacity = 0, 7000);
 }
 /* ---------- markers ---------- */
-function addMarker(h, label, miss) {
+const zones = h => [h.p, ...(h.pts || [])];
+function addMarker(h, label, miss, at) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: K.markerTex(String(label), miss), depthTest: false, transparent: true }));
-  sp.position.set(...h.p); const s = h.r * 2.1; sp.scale.set(s, s, 1); sp.renderOrder = 10; markGroup.add(sp);
+  sp.position.set(...(at || h.p)); const s = h.r * 2.1; sp.scale.set(s, s, 1); sp.renderOrder = 10; markGroup.add(sp);
 }
 /* ---------- picking ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
@@ -96,16 +97,22 @@ canvas.addEventListener('pointerup', e => {
   // nearest surface hit distance (to avoid picking through walls)
   const surf = ray.intersectObject(world, true).find(i => i.object.type === 'Mesh');
   const surfD = surf ? surf.distance : 1e9;
-  let best = null, bd = 1e9;
+  // 1) clicked directly on a hazard's own object
+  if (surf) { let o = surf.object; while (o && o.userData.hz === undefined) o = o.parent; if (o) { const h = st.items.find(i => i.id === o.userData.hz); if (h) { if (st.found.has(h.id)) return; return hit(h, nearestZone(h, surf.point)); } } }
+  // 2) near any of the hazard's zones
+  let best = null, bd = 1e9, bz = null;
   for (const h of st.items) {
     if (st.found.has(h.id)) continue;
-    const c = new THREE.Vector3(...h.p); const d = ray.ray.distanceToPoint(c);
-    const dist = camera.position.distanceTo(c);
-    const tol = Math.max(h.r, dist * .025);
-    if (d < tol && dist < surfD + h.r * 1.6 + 1) { if (dist < bd) { bd = dist; best = h; } }
+    const rr = h.zr || h.r;
+    zones(h).forEach((z, k) => {
+      const c = new THREE.Vector3(...z); const d = ray.ray.distanceToPoint(c);
+      const dist = camera.position.distanceTo(c); const r = k ? rr : h.r;
+      const tol = Math.max(r, dist * .025);
+      if (d < tol && dist < surfD + r * 1.6 + 1) { const sc = d / tol; if (sc < bd) { bd = sc; best = h; bz = z; } }
+    });
   }
-  if (best) return hit(best);
-  if (st.items.some(h => st.found.has(h.id) && ray.ray.distanceToPoint(new THREE.Vector3(...h.p)) < h.r)) return;
+  if (best) return hit(best, bz);
+  if (st.items.some(h => st.found.has(h.id) && zones(h).some(z => ray.ray.distanceToPoint(new THREE.Vector3(...z)) < (h.zr || h.r)))) return;
   st.wrong++; st.left -= st.pen; upd(); SND.miss();
   const p = document.createElement('div'); p.className = 'pen'; p.textContent = '−' + st.pen; p.style.left = (e.clientX - r.left) + 'px'; p.style.top = (e.clientY - r.top) + 'px'; $('stage').appendChild(p); setTimeout(() => p.remove(), 900);
 });
@@ -116,8 +123,9 @@ $('sndBtn').onclick = () => { muted = !muted; store.set('muted', muted); sndIcon
 function tone(f, d, t, v, w) { if (muted) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const T0 = actx.currentTime + (w || 0), o = actx.createOscillator(), g = actx.createGain(); o.type = t || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, T0); g.gain.exponentialRampToValueAtTime(v || .18, T0 + .02); g.gain.exponentialRampToValueAtTime(.0001, T0 + d); o.connect(g).connect(actx.destination); o.start(T0); o.stop(T0 + d + .05); } catch (e) { } }
 const SND = { hit() { tone(880, .16, 'triangle', .2); tone(1320, .22, 'triangle', .16, .08); }, miss() { tone(180, .22, 'sawtooth', .12); }, win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'triangle', .18, i * .11)); }, lose() { [392, 330, 262].forEach((f, i) => tone(f, .35, 'triangle', .16, i * .14)); }, tick() { tone(1000, .05, 'square', .05); } };
 /* ---------- hits / bubble ---------- */
-function hit(h) {
-  st.found.add(h.id); st.order.push(h.id); addMarker(h, st.order.length); SND.hit();
+function nearestZone(h, pt) { let b = h.p, bd = 1e9; zones(h).forEach(z => { const d = pt.distanceTo(new THREE.Vector3(...z)); if (d < bd) { bd = d; b = z; } }); return b; }
+function hit(h, at) {
+  st.found.add(h.id); st.order.push(h.id); addMarker(h, st.order.length, false, at); SND.hit();
   $('found').innerHTML = st.found.size + '<span>/' + st.items.length + '</span>';
   const who = st.speaker++ % 2 ? 'l' : 'n'; $('bav').innerHTML = host(who, true); $('bwho').textContent = HOSTS[who]; $('bn').textContent = String(st.order.length).padStart(2, '0'); $('bh').textContent = h.t; $('bp').innerHTML = `${h.w} <b>სწორად:</b> ${h.f}`;
   $('bubble').classList.add('on'); clearTimeout(bt); bt = setTimeout(() => $('bubble').classList.remove('on'), 5200);
